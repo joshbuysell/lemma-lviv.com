@@ -160,7 +160,7 @@ td { padding: 6px; border-top: 1px solid var(--grid); font-variant-numeric: tabu
     <div class="card tile">
       <div class="label"><i style="background:var(--series-3)"></i>Навантаження</div>
       <div class="value" id="load">—</div>
-      <div class="note">споживання</div>
+      <div class="note" id="loadNote">споживання будинку</div>
     </div>
   </section>
   <section class="tiles">
@@ -170,17 +170,17 @@ td { padding: 6px; border-top: 1px solid var(--grid); font-variant-numeric: tabu
       <div class="note" id="pvNote">генерація зараз</div>
     </div>
     <div class="card tile">
-      <div class="label"><i style="background:var(--series-5)"></i>Мережа</div>
+      <div class="label"><i style="background:var(--series-5)"></i>Мережа ↔ батарея</div>
       <div class="value" id="grid">—</div>
-      <div class="note" id="gridNote">за даними лічильника (CT)</div>
+      <div class="note" id="gridNote">—</div>
     </div>
     <div class="card tile">
       <div class="label">Економія</div>
       <div class="value" id="profit">—</div>
-      <div class="note">за весь час, у валюті з застосунку Marstek</div>
+      <div class="note" id="profitNote">за весь час, у валюті з застосунку Marstek</div>
     </div>
     <div class="card tile">
-      <div class="label">Останній звіт батареї</div>
+      <div class="label">Дані з хмари оновлено</div>
       <div class="value" id="report" style="font-size:26px">—</div>
       <div class="note" id="reportNote">—</div>
     </div>
@@ -225,7 +225,7 @@ td { padding: 6px; border-top: 1px solid var(--grid); font-variant-numeric: tabu
       <div class="legend">
         <span><i style="background:var(--series-3)"></i>Навантаження</span>
         <span><i style="background:var(--series-4)"></i>Сонце</span>
-        <span><i style="background:var(--series-5)"></i>Мережа</span>
+        <span><i style="background:var(--series-5)"></i>Мережа ↔ батарея (− заряд від мережі)</span>
       </div>
       <div class="chart" id="chartHome"></div>
     </div>
@@ -258,6 +258,7 @@ td { padding: 6px; border-top: 1px solid var(--grid); font-variant-numeric: tabu
       <dl>
         <dt>Джерело</dt><dd>хмара Marstek</dd>
         <dt>Остання перевірка хмари</dt><dd id="iChecked">—</dd>
+        <dt>Час звіту за хмарою</dt><dd id="iReport">—</dd>
         <dt>Вимірювань в історії</dt><dd id="iRows">—</dd>
         <dt>Історія з</dt><dd id="iSince">—</dd>
         <dt>Пам'ять історії</dt><dd>14 днів</dd>
@@ -270,7 +271,7 @@ td { padding: 6px; border-top: 1px solid var(--grid); font-variant-numeric: tabu
     <summary>Таблиця вимірювань</summary>
     <div class="card">
       <table>
-        <thead><tr><th>Час</th><th class="num">Заряд, %</th><th class="num">Заряд, W</th><th class="num">Розряд, W</th><th class="num">Навант., W</th><th class="num">Сонце, W</th><th class="num">Мережа, W</th></tr></thead>
+        <thead><tr><th>Час</th><th class="num">Заряд, %</th><th class="num">Заряд, W</th><th class="num">Розряд, W</th><th class="num">Навант., W</th><th class="num">Сонце, W</th><th class="num">Мережа↔бат., W</th></tr></thead>
         <tbody id="histTable"></tbody>
       </table>
     </div>
@@ -402,7 +403,7 @@ function render() {
 
   const age = last.t ? now - last.t : null;
   $("status").className = "pill " + (age == null ? "" : age < 40 * 60 ? "ok" : "warn");
-  $("statusText").textContent = age == null ? "Ще немає вимірювань" : age < 40 * 60 ? `Дані від ${hhmm(last.t)} (${ago(age)})` : `! Давно немає нових даних · ${fmtTime(last.t)}`;
+  $("statusText").textContent = age == null ? "Ще немає вимірювань" : age < 25 * 60 ? `Оновлено о ${hhmm(last.t)} (${ago(age)})` : `! Збирач давно не оновлював дані · ${fmtTime(last.t)}`;
 
   const soc = n(dev.soc) ?? last.soc, chg = n(dev.charge) ?? last.chg, dis = n(dev.discharge) ?? last.dis;
   const load = n(dev.load) ?? last.load, pv = n(dev.pv) ?? last.pv, grid = n(dev.grid) ?? last.grid;
@@ -418,11 +419,15 @@ function render() {
   $("pv").innerHTML = pv == null ? "—" : `${fmt(pv)}<small>W</small>`;
   $("pvNote").textContent = pv > 0 ? "генерація зараз" : "панелі зараз не генерують";
   $("grid").innerHTML = grid == null ? "—" : `${fmt(grid)}<small>W</small>`;
-  $("gridNote").textContent = grid > 0 ? "береться з мережі (за CT)" : grid < 0 ? "віддається в мережу (за CT)" : "0 W або лічильник (CT) не підключено";
+  $("gridNote").textContent = grid < 0 ? "батарея бере з мережі (заряджається)" : grid > 0 ? "батарея віддає в мережу будинку" : "обміну з мережею зараз немає";
+  $("loadNote").textContent = load ? "споживання будинку" : "без лічильника (CT) Marstek не бачить споживання будинку";
   $("profit").textContent = dev.profit == null || dev.profit === "" ? "—" : (n(dev.profit) != null ? nf2.format(n(dev.profit)) : dev.profit);
+  $("profitNote").textContent = n(dev.profit) ? "за весь час, у валюті з застосунку Marstek" : "Marstek рахує економію за тарифом із застосунку; поки 0";
   const rt = n(dev.report_time);
-  $("report").textContent = rt ? hhmm(rt > 1e12 ? rt / 1000 : rt) : "—";
-  $("reportNote").textContent = rt ? `${ddmm(rt > 1e12 ? rt / 1000 : rt)} · ${ago(now - (rt > 1e12 ? rt / 1000 : rt))}` : "—";
+  const chk = payload.checked;
+  $("report").textContent = chk ? hhmm(chk) : "—";
+  $("reportNote").textContent = chk ? `${ago(now - chk)} · збирач перевіряє хмару кожні ~5 хв` : "—";
+  $("iReport").textContent = rt ? fmtTime(rt > 1e12 ? rt / 1000 : rt) : "—";
 
   // today
   const d0 = startOfDay(now), todayRows = rows.filter(r => r.t >= d0);
@@ -585,7 +590,7 @@ function drawCharts(rows) {
   drawLine($("chartBat"), rows, { label: "Потужність заряду і розряду, W", floorMax: 100,
     series: [{ key: "chg", name: "Заряд", unit: "W", color: c("--series-1") }, { key: "dis", name: "Розряд", unit: "W", color: c("--series-2") }] });
   drawLine($("chartHome"), rows, { label: "Навантаження, сонце і мережа, W", floorMax: 100,
-    series: [{ key: "load", name: "Навантаження", unit: "W", color: c("--series-3") }, { key: "pv", name: "Сонце", unit: "W", color: c("--series-4") }, { key: "grid", name: "Мережа", unit: "W", color: c("--series-5") }] });
+    series: [{ key: "load", name: "Навантаження", unit: "W", color: c("--series-3") }, { key: "pv", name: "Сонце", unit: "W", color: c("--series-4") }, { key: "grid", name: "Мережа ↔ батарея", unit: "W", color: c("--series-5") }] });
   drawDays($("chartDays"), rows, [
     { key: "chg", name: "Заряджено", color: c("--series-1") },
     { key: "dis", name: "Віддано", color: c("--series-2") },
