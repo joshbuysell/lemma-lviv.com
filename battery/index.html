@@ -11,7 +11,7 @@
   --page: #0b0b0b; --surface-1: #191919; --surface-2: #232323;
   --text-primary: #efefef; --text-secondary: #9c9c9c;
   --grid: #303030; --axis: #474747; --border: rgba(255,255,255,0.10);
-  --series-1: #338ced; --series-2: #e76624; --series-3: #00a888;
+  --series-1: #338ced; --series-2: #e76624; --series-3: #00a888; --series-4: #d28e05; --series-5: #e24d8b;
   --good: #0aac23; --warning: #fbb315; --critical: #dc3c3d;
 }
 @media (prefers-color-scheme: light) {
@@ -20,35 +20,27 @@
     --page: #f9f9f9; --surface-1: #ffffff; --surface-2: #f1f1f1;
     --text-primary: #191919; --text-secondary: #666666;
     --grid: #e7e7e7; --axis: #c2c2c2; --border: rgba(11,11,11,0.10);
-    --series-1: #257de0; --series-2: #f47230; --series-3: #00b894;
+    --series-1: #257de0; --series-2: #f47230; --series-3: #00b894; --series-4: #f2a600; --series-5: #ee7fac;
   }
 }
 * { box-sizing: border-box; }
 body { margin: 0; background: var(--page); color: var(--text-primary); font: 15px/1.45 system-ui, -apple-system, "Segoe UI", sans-serif; }
-main { max-width: 1100px; margin: 0 auto; padding: 24px 18px 48px; }
+main { max-width: 1180px; margin: 0 auto; padding: 24px 18px 48px; }
 [hidden] { display: none !important; }
 
-/* login */
 .login { min-height: 100vh; display: grid; place-items: center; padding: 20px; }
 .login form { width: 100%; max-width: 340px; background: var(--surface-1); border: 1px solid var(--border); border-radius: 16px; padding: 26px 24px; }
 .login h1 { font-size: 20px; margin: 0 0 4px; }
 .login p { margin: 0 0 18px; color: var(--text-secondary); font-size: 13px; }
 .login label { display: block; font-size: 13px; color: var(--text-secondary); margin: 12px 0 5px; }
-.login input[type=text], .login input[type=password] {
-  width: 100%; padding: 10px 12px; font: inherit; color: var(--text-primary);
-  background: var(--surface-2); border: 1px solid var(--border); border-radius: 10px; outline: none;
-}
+.login input[type=text], .login input[type=password] { width: 100%; padding: 10px 12px; font: inherit; color: var(--text-primary); background: var(--surface-2); border: 1px solid var(--border); border-radius: 10px; outline: none; }
 .login input:focus { border-color: var(--series-1); }
-.login .remember { display: flex; align-items: center; gap: 8px; margin-top: 14px; color: var(--text-secondary); font-size: 13px; }
-.login button {
-  width: 100%; margin-top: 18px; padding: 11px; font: inherit; font-weight: 600; border: 0; border-radius: 10px;
-  background: var(--series-1); color: #fff; cursor: pointer;
-}
+.login .remember { display: flex; align-items: center; gap: 8px; margin-top: 14px; }
+.login button { width: 100%; margin-top: 18px; padding: 11px; font: inherit; font-weight: 600; border: 0; border-radius: 10px; background: var(--series-1); color: #fff; cursor: pointer; }
 .login button:disabled { opacity: .6; cursor: default; }
 .login .err { color: var(--critical); font-size: 13px; margin-top: 12px; min-height: 18px; }
 
-/* dashboard */
-header { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 16px; margin-bottom: 18px; }
+header { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 12px; margin-bottom: 18px; }
 h1.t { font-size: 22px; font-weight: 650; margin: 0; }
 .sub { color: var(--text-secondary); font-size: 13px; }
 .spacer { flex: 1; }
@@ -58,38 +50,60 @@ h1.t { font-size: 22px; font-weight: 650; margin: 0; }
 .ghost { background: none; border: 1px solid var(--border); color: var(--text-secondary); border-radius: 9px; padding: 5px 11px; font: inherit; font-size: 13px; cursor: pointer; }
 .card { background: var(--surface-1); border: 1px solid var(--border); border-radius: 14px; padding: 16px 18px; }
 .card h2 { font-size: 13px; font-weight: 600; color: var(--text-secondary); margin: 0 0 10px; }
-.tiles { display: grid; grid-template-columns: 1.4fr repeat(3, 1fr); gap: 12px; }
-@media (max-width: 860px) { .tiles { grid-template-columns: repeat(2, 1fr); } .tiles .hero { grid-column: 1 / -1; } }
-.tile .label { font-size: 13px; color: var(--text-secondary); }
+.tiles { display: grid; grid-template-columns: 1.5fr 1fr 1fr 1fr; gap: 12px; }
+.tiles + .tiles { margin-top: 12px; grid-template-columns: repeat(4, 1fr); }
+@media (max-width: 900px) { .tiles { grid-template-columns: repeat(3, 1fr); } .tiles + .tiles { grid-template-columns: repeat(2, 1fr); } .tiles .hero { grid-column: 1 / -1; } }
+@media (max-width: 560px) { .tiles { grid-template-columns: repeat(2, 1fr); } .tiles:not(.tiles + .tiles) .tile:last-child { grid-column: 1 / -1; } .tile .value { font-size: 26px; } }
+.tile .label { font-size: 13px; color: var(--text-secondary); display: flex; align-items: center; gap: 7px; }
+.tile .label i { width: 8px; height: 8px; border-radius: 2px; display: inline-block; }
 .tile .value { font-size: 30px; font-weight: 650; line-height: 1.15; margin-top: 4px; }
 .tile .value small { font-size: 15px; font-weight: 500; color: var(--text-secondary); margin-left: 3px; }
 .tile .note { font-size: 13px; color: var(--text-secondary); margin-top: 4px; }
 .hero .value { font-size: 52px; }
 .socbar { height: 10px; border-radius: 5px; background: var(--surface-2); margin-top: 12px; overflow: hidden; }
 .socbar > div { height: 100%; border-radius: 5px; background: var(--series-1); width: 0; transition: width .6s; }
-.toolbar { display: flex; align-items: center; gap: 8px; margin: 20px 0 10px; }
-.toolbar h2 { margin: 0; font-size: 15px; font-weight: 600; }
+.hero .row2 { display: flex; flex-wrap: wrap; gap: 4px 16px; margin-top: 8px; font-size: 13px; color: var(--text-secondary); }
+.hero .row2 b { color: var(--text-primary); font-weight: 600; }
+
+.section { display: flex; align-items: center; gap: 8px; margin: 22px 0 10px; }
+.section h2 { margin: 0; font-size: 15px; font-weight: 600; }
+.today { display: grid; grid-template-columns: repeat(6, 1fr); gap: 12px; }
+@media (max-width: 900px) { .today { grid-template-columns: repeat(3, 1fr); } }
+@media (max-width: 520px) { .today { grid-template-columns: repeat(2, 1fr); } }
+.today .card { padding: 12px 14px; }
+.today .k { font-size: 12px; color: var(--text-secondary); }
+.today .v { font-size: 22px; font-weight: 650; margin-top: 2px; }
+.today .v small { font-size: 13px; font-weight: 500; color: var(--text-secondary); margin-left: 2px; }
+
 .seg { display: inline-flex; background: var(--surface-1); border: 1px solid var(--border); border-radius: 9px; padding: 2px; }
 .seg button { border: 0; background: none; color: var(--text-secondary); font: inherit; font-size: 13px; padding: 4px 11px; border-radius: 7px; cursor: pointer; }
 .seg button[aria-pressed="true"] { background: var(--surface-2); color: var(--text-primary); font-weight: 600; }
 .charts { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
-@media (max-width: 860px) { .charts { grid-template-columns: 1fr; } }
-.chart { position: relative; height: 230px; }
+.charts .wide { grid-column: 1 / -1; }
+@media (max-width: 900px) { .charts { grid-template-columns: 1fr; } }
+.chart { position: relative; height: 220px; }
 .chart svg { width: 100%; height: 100%; display: block; overflow: visible; }
 .chart text { fill: var(--text-secondary); font-size: 11px; font-variant-numeric: tabular-nums; }
 .chart .grid line { stroke: var(--grid); }
+.chart .zero { stroke: var(--axis); }
 .chart .empty { font-size: 13px; }
 .legend { display: flex; flex-wrap: wrap; gap: 6px 14px; font-size: 13px; color: var(--text-secondary); margin: -4px 0 6px; }
 .legend i { display: inline-block; width: 10px; height: 3px; border-radius: 2px; vertical-align: middle; margin-right: 6px; }
+.legend i.sq { height: 10px; width: 10px; border-radius: 2px; }
 .tip { position: absolute; pointer-events: none; background: var(--surface-2); border: 1px solid var(--border); border-radius: 8px; padding: 7px 10px; font-size: 12px; white-space: nowrap; display: none; z-index: 2; box-shadow: 0 4px 16px rgba(0,0,0,.25); }
 .tip .row { display: flex; align-items: center; gap: 6px; }
 .tip .sw { width: 8px; height: 8px; border-radius: 2px; }
+.info { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-top: 12px; }
+@media (max-width: 900px) { .info { grid-template-columns: 1fr; } }
+dl { margin: 0; display: grid; grid-template-columns: auto 1fr; gap: 7px 14px; font-size: 14px; }
+dt { color: var(--text-secondary); }
+dd { margin: 0; text-align: right; font-variant-numeric: tabular-nums; }
 details { margin-top: 12px; }
 details summary { cursor: pointer; color: var(--text-secondary); font-size: 13px; padding: 4px 0; }
-details .card { margin-top: 8px; max-height: 360px; overflow: auto; }
-table { width: 100%; border-collapse: collapse; font-size: 14px; }
-th { text-align: left; font-weight: 500; color: var(--text-secondary); font-size: 12px; padding: 4px 6px 6px; }
-td { padding: 7px 6px; border-top: 1px solid var(--grid); font-variant-numeric: tabular-nums; }
+details .card { margin-top: 8px; max-height: 380px; overflow: auto; }
+table { width: 100%; border-collapse: collapse; font-size: 13px; }
+th { text-align: left; font-weight: 500; color: var(--text-secondary); font-size: 12px; padding: 4px 6px 6px; position: sticky; top: 0; background: var(--surface-1); }
+td { padding: 6px; border-top: 1px solid var(--grid); font-variant-numeric: tabular-nums; }
 .num { text-align: right; }
 .foot { margin-top: 18px; font-size: 12px; color: var(--text-secondary); }
 </style>
@@ -117,7 +131,8 @@ td { padding: 7px 6px; border-top: 1px solid var(--grid); font-variant-numeric: 
       <div class="sub" id="subtitle">—</div>
     </div>
     <div class="spacer"></div>
-    <span class="pill" id="status"><span class="dot"></span><span id="statusIc">…</span><span id="statusText">—</span></span>
+    <span class="pill" id="online"><span class="dot"></span><span id="onlineText">—</span></span>
+    <span class="pill" id="status"><span class="dot"></span><span id="statusText">—</span></span>
     <button class="ghost" id="logout">Вийти</button>
   </header>
 
@@ -126,48 +141,128 @@ td { padding: 7px 6px; border-top: 1px solid var(--grid); font-variant-numeric: 
       <div class="label">Заряд батареї</div>
       <div class="value" id="soc">—</div>
       <div class="socbar"><div id="socBar"></div></div>
-      <div class="note" id="socNote">—</div>
+      <div class="row2">
+        <span id="stored">—</span>
+        <span id="state">—</span>
+        <span id="eta"></span>
+      </div>
     </div>
     <div class="card tile">
-      <div class="label">Заряджається</div>
+      <div class="label"><i style="background:var(--series-1)"></i>Заряджається</div>
       <div class="value" id="chg">—</div>
       <div class="note">потужність заряду</div>
     </div>
     <div class="card tile">
-      <div class="label">Віддає</div>
+      <div class="label"><i style="background:var(--series-2)"></i>Віддає</div>
       <div class="value" id="dis">—</div>
       <div class="note">потужність розряду</div>
     </div>
     <div class="card tile">
-      <div class="label">Навантаження</div>
+      <div class="label"><i style="background:var(--series-3)"></i>Навантаження</div>
       <div class="value" id="load">—</div>
       <div class="note">споживання</div>
     </div>
   </section>
+  <section class="tiles">
+    <div class="card tile">
+      <div class="label"><i style="background:var(--series-4)"></i>Сонячні панелі</div>
+      <div class="value" id="pv">—</div>
+      <div class="note" id="pvNote">генерація зараз</div>
+    </div>
+    <div class="card tile">
+      <div class="label"><i style="background:var(--series-5)"></i>Мережа</div>
+      <div class="value" id="grid">—</div>
+      <div class="note" id="gridNote">за даними лічильника (CT)</div>
+    </div>
+    <div class="card tile">
+      <div class="label">Економія</div>
+      <div class="value" id="profit">—</div>
+      <div class="note">за весь час, у валюті з застосунку Marstek</div>
+    </div>
+    <div class="card tile">
+      <div class="label">Останній звіт батареї</div>
+      <div class="value" id="report" style="font-size:26px">—</div>
+      <div class="note" id="reportNote">—</div>
+    </div>
+  </section>
 
-  <div class="toolbar">
+  <div class="section"><h2>Сьогодні</h2><span class="sub" id="todayNote"></span></div>
+  <section class="today">
+    <div class="card"><div class="k">Заряджено</div><div class="v" id="tChg">—</div></div>
+    <div class="card"><div class="k">Віддано</div><div class="v" id="tDis">—</div></div>
+    <div class="card"><div class="k">Спожито</div><div class="v" id="tLoad">—</div></div>
+    <div class="card"><div class="k">Від сонця</div><div class="v" id="tPv">—</div></div>
+    <div class="card"><div class="k">Заряд мін / макс</div><div class="v" id="tSoc">—</div></div>
+    <div class="card"><div class="k">Пікова потужність</div><div class="v" id="tPeak">—</div></div>
+  </section>
+
+  <div class="section">
     <h2>Історія</h2>
     <div class="spacer"></div>
     <div class="seg" id="range" role="group" aria-label="Проміжок часу">
       <button data-r="21600">6 год</button>
       <button data-r="86400" aria-pressed="true">24 год</button>
+      <button data-r="259200">3 дні</button>
       <button data-r="604800">7 днів</button>
       <button data-r="1209600">14 днів</button>
     </div>
   </div>
   <section class="charts">
-    <div class="card">
+    <div class="card wide">
       <h2>Заряд, %</h2>
-      <div class="chart" id="chartSoc"></div>
+      <div class="chart" id="chartSoc" style="height:200px"></div>
     </div>
     <div class="card">
-      <h2>Потужність, W</h2>
+      <h2>Батарея, W</h2>
       <div class="legend">
         <span><i style="background:var(--series-1)"></i>Заряд</span>
         <span><i style="background:var(--series-2)"></i>Розряд</span>
-        <span><i style="background:var(--series-3)"></i>Навантаження</span>
       </div>
-      <div class="chart" id="chartPow" style="height:212px"></div>
+      <div class="chart" id="chartBat"></div>
+    </div>
+    <div class="card">
+      <h2>Будинок, W</h2>
+      <div class="legend">
+        <span><i style="background:var(--series-3)"></i>Навантаження</span>
+        <span><i style="background:var(--series-4)"></i>Сонце</span>
+        <span><i style="background:var(--series-5)"></i>Мережа</span>
+      </div>
+      <div class="chart" id="chartHome"></div>
+    </div>
+    <div class="card wide">
+      <h2>Енергія по днях, kWh</h2>
+      <div class="legend">
+        <span><i class="sq" style="background:var(--series-1)"></i>Заряджено</span>
+        <span><i class="sq" style="background:var(--series-2)"></i>Віддано</span>
+        <span><i class="sq" style="background:var(--series-3)"></i>Спожито</span>
+      </div>
+      <div class="chart" id="chartDays" style="height:200px"></div>
+    </div>
+  </section>
+
+  <section class="info">
+    <div class="card">
+      <h2>Пристрій</h2>
+      <dl>
+        <dt>Назва</dt><dd id="iName">—</dd>
+        <dt>Модель</dt><dd id="iType">—</dd>
+        <dt>Прошивка</dt><dd id="iFw">—</dd>
+        <dt>Батарейних модулів</dt><dd id="iNum">—</dd>
+        <dt>Ємність</dt><dd id="iCap">—</dd>
+        <dt>Bluetooth</dt><dd id="iBle">—</dd>
+        <dt>Часовий пояс</dt><dd id="iTz">—</dd>
+      </dl>
+    </div>
+    <div class="card">
+      <h2>Збір даних</h2>
+      <dl>
+        <dt>Джерело</dt><dd>хмара Marstek</dd>
+        <dt>Остання перевірка хмари</dt><dd id="iChecked">—</dd>
+        <dt>Вимірювань в історії</dt><dd id="iRows">—</dd>
+        <dt>Історія з</dt><dd id="iSince">—</dd>
+        <dt>Пам'ять історії</dt><dd>14 днів</dd>
+        <dt>Оновлення сторінки</dt><dd>кожні 2 хв</dd>
+      </dl>
     </div>
   </section>
 
@@ -175,23 +270,27 @@ td { padding: 7px 6px; border-top: 1px solid var(--grid); font-variant-numeric: 
     <summary>Таблиця вимірювань</summary>
     <div class="card">
       <table>
-        <thead><tr><th>Час</th><th class="num">Заряд, %</th><th class="num">Заряд, W</th><th class="num">Розряд, W</th><th class="num">Навантаження, W</th></tr></thead>
+        <thead><tr><th>Час</th><th class="num">Заряд, %</th><th class="num">Заряд, W</th><th class="num">Розряд, W</th><th class="num">Навант., W</th><th class="num">Сонце, W</th><th class="num">Мережа, W</th></tr></thead>
         <tbody id="histTable"></tbody>
       </table>
     </div>
   </details>
 
-  <div class="foot">Дані з хмари Marstek: вона оновлюється приблизно кожні 10–15 хв, сторінка перевіряє нові дані кожні 2 хв. Дані зашифровані, і без пароля їх не прочитати.</div>
+  <div class="foot">Дані з хмари Marstek: батарея звітує туди приблизно кожні 10–15 хв. Енергію за день пораховано з цих вимірювань, тож це оцінка. Дані зашифровані, і без пароля їх не прочитати.</div>
 </main>
 
 <script>
 const DATA_REPO = "joshbuysell/markstek_viktor";
+const CAPACITY_WH = 2080;   // Venus A rated capacity (Local API: rated_capacity)
+const MIN_SOC = 12;         // default DOD 88 % keeps 12 % in reserve
 const API_URL = `https://api.github.com/repos/${DATA_REPO}/contents/data.enc.json?ref=data`;
 const RAW_URL = `https://raw.githubusercontent.com/${DATA_REPO}/data/data.enc.json`;
 const STORE = "battery-dash-key";
+const GAP = 45 * 60;        // a hole longer than this breaks lines and energy sums
 
 const $ = id => document.getElementById(id);
 const nf = new Intl.NumberFormat("uk-UA", { maximumFractionDigits: 1 });
+const nf2 = new Intl.NumberFormat("uk-UA", { maximumFractionDigits: 2 });
 const fmt = v => (v == null ? "—" : nf.format(v));
 const enc = new TextEncoder();
 const unb64 = s => Uint8Array.from(atob(s), c => c.charCodeAt(0));
@@ -199,15 +298,17 @@ const b64 = buf => btoa(String.fromCharCode(...new Uint8Array(buf)));
 const fmtTime = t => new Date(t * 1000).toLocaleString("uk-UA", { day: "2-digit", month: "2-digit", hour: "2-digit", minute: "2-digit" });
 const hhmm = t => new Date(t * 1000).toLocaleTimeString("uk-UA", { hour: "2-digit", minute: "2-digit" });
 const ddmm = t => new Date(t * 1000).toLocaleDateString("uk-UA", { day: "2-digit", month: "2-digit" });
+const kwh = wh => (wh == null ? "—" : `${nf2.format(wh / 1000)}<small>kWh</small>`);
+const dur = h => { if (!isFinite(h) || h <= 0) return null; const m = Math.round(h * 60); return m < 60 ? `${m} хв` : `${Math.floor(m / 60)} год ${m % 60} хв`; };
+const ago = s => s < 90 ? "щойно" : s < 3600 ? `${Math.round(s / 60)} хв тому` : s < 86400 ? `${Math.round(s / 3600)} год тому` : `${Math.round(s / 86400)} дн тому`;
+const startOfDay = t => { const d = new Date(t * 1000); d.setHours(0, 0, 0, 0); return d.getTime() / 1000; };
 
-let key = null, keySalt = null, payload = null, range = 86400, lastFetchOk = null;
+let key = null, keySalt = null, payload = null, range = 86400;
 
 /* ---------- crypto ---------- */
 async function deriveKey(login, password, saltB64, iterations) {
   const base = await crypto.subtle.importKey("raw", enc.encode(`${login}\n${password}`), "PBKDF2", false, ["deriveKey"]);
-  return crypto.subtle.deriveKey(
-    { name: "PBKDF2", salt: unb64(saltB64), iterations, hash: "SHA-256" },
-    base, { name: "AES-GCM", length: 256 }, true, ["decrypt"]);
+  return crypto.subtle.deriveKey({ name: "PBKDF2", salt: unb64(saltB64), iterations, hash: "SHA-256" }, base, { name: "AES-GCM", length: 256 }, true, ["decrypt"]);
 }
 async function decryptBox(box, k) {
   const plain = await crypto.subtle.decrypt({ name: "AES-GCM", iv: unb64(box.iv) }, k, unb64(box.ct));
@@ -219,9 +320,6 @@ async function fetchBox() {
   if (res.status === 404) throw new Error("nodata");
   if (!res.ok) throw new Error("http " + res.status);
   return res.json();
-}
-async function saveKey(k, salt) {
-  localStorage.setItem(STORE, JSON.stringify({ salt, raw: b64(await crypto.subtle.exportKey("raw", k)) }));
 }
 async function loadSavedKey() {
   try {
@@ -241,7 +339,7 @@ $("loginForm").addEventListener("submit", async ev => {
     const k = await deriveKey($("user").value.trim(), $("pass").value, box.salt, box.iter);
     let data;
     try { data = await decryptBox(box, k); } catch { throw new Error("auth"); }
-    key = k; keySalt = box.salt; payload = data; lastFetchOk = Date.now() / 1000;
+    key = k; keySalt = box.salt; payload = data;
     const saved = JSON.stringify({ salt: box.salt, raw: b64(await crypto.subtle.exportKey("raw", k)) });
     if ($("remember").checked) localStorage.setItem(STORE, saved); else sessionStorage.setItem(STORE, saved);
     $("pass").value = "";
@@ -250,36 +348,40 @@ $("loginForm").addEventListener("submit", async ev => {
     err.textContent = e.message === "auth" ? "Неправильний логін або пароль."
       : e.message === "nodata" ? "Даних ще немає: збирач на GitHub ще не запускався."
       : "Не вдалося завантажити дані. Спробуйте ще раз.";
-  } finally {
-    btn.disabled = false; btn.textContent = "Увійти";
-  }
+  } finally { btn.disabled = false; btn.textContent = "Увійти"; }
 });
 $("logout").addEventListener("click", () => {
   localStorage.removeItem(STORE); sessionStorage.removeItem(STORE);
   key = null; payload = null;
   $("dash").hidden = true; $("loginView").hidden = false;
 });
-
-function showDash() {
-  $("loginView").hidden = true; $("dash").hidden = false;
-  render();
-}
-
+function showDash() { $("loginView").hidden = true; $("dash").hidden = false; render(); }
 async function refresh() {
   if (!key) return;
   try {
     const box = await fetchBox();
     if (box.salt !== keySalt) throw new Error("rekeyed");
     payload = await decryptBox(box, key);
-    lastFetchOk = Date.now() / 1000;
   } catch (e) {
-    if (e.message === "rekeyed" || e.name === "OperationError") {  // password was changed
-      $("logout").click();
-      $("loginErr").textContent = "Пароль змінено. Увійдіть знову.";
-      return;
+    if (e.message === "rekeyed" || e.name === "OperationError") {
+      $("logout").click(); $("loginErr").textContent = "Пароль змінено. Увійдіть знову."; return;
     }
   }
   render();
+}
+
+/* ---------- maths ---------- */
+// Energy in Wh between from..to, trapezoid over neighbouring readings, holes > GAP skipped.
+function energy(rows, k, from, to) {
+  let wh = 0, any = false;
+  for (let i = 1; i < rows.length; i++) {
+    const a = rows[i - 1], b = rows[i];
+    if (a[k] == null || b[k] == null || b.t - a.t > GAP) continue;
+    const s = Math.max(a.t, from), e = Math.min(b.t, to);
+    if (e <= s) continue;
+    wh += ((Math.max(a[k], 0) + Math.max(b[k], 0)) / 2) * (e - s) / 3600; any = true;
+  }
+  return any ? wh : null;
 }
 
 /* ---------- render ---------- */
@@ -289,83 +391,129 @@ function render() {
   const rows = payload.history || [];
   const last = rows[rows.length - 1] || {};
   const n = v => (v == null || v === "" || isNaN(+v) ? null : +v);
+  const now = Date.now() / 1000;
 
   $("title").textContent = dev.name ? `Батарея · ${dev.name}` : "Батарея";
-  $("subtitle").textContent = [dev.type, dev.version != null ? `прошивка ${dev.version}` : null].filter(Boolean).join(" · ") || "Marstek";
+  $("subtitle").textContent = [dev.type, dev.version ? `прошивка ${dev.version}` : null].filter(Boolean).join(" · ") || "Marstek";
 
-  const soc = n(dev.soc) ?? last.soc;
+  const on = n(dev.status) ?? last.on;
+  $("online").className = "pill " + (on === 1 ? "ok" : on == null ? "" : "bad");
+  $("onlineText").textContent = on === 1 ? "✓ Батарея онлайн" : on == null ? "Статус невідомий" : "✕ Батарея офлайн";
+
+  const age = last.t ? now - last.t : null;
+  $("status").className = "pill " + (age == null ? "" : age < 40 * 60 ? "ok" : "warn");
+  $("statusText").textContent = age == null ? "Ще немає вимірювань" : age < 40 * 60 ? `Дані від ${hhmm(last.t)} (${ago(age)})` : `! Давно немає нових даних · ${fmtTime(last.t)}`;
+
+  const soc = n(dev.soc) ?? last.soc, chg = n(dev.charge) ?? last.chg, dis = n(dev.discharge) ?? last.dis;
+  const load = n(dev.load) ?? last.load, pv = n(dev.pv) ?? last.pv, grid = n(dev.grid) ?? last.grid;
   $("soc").innerHTML = soc == null ? "—" : `${fmt(soc)}<small>%</small>`;
   $("socBar").style.width = (soc || 0) + "%";
-  const chg = n(dev.charge) ?? last.chg, dis = n(dev.discharge) ?? last.dis, load = n(dev.load) ?? last.load;
-  $("socNote").textContent = chg > 0 ? "Заряджається" : dis > 0 ? "Розряджається" : "В очікуванні";
+  $("stored").innerHTML = soc == null ? "—" : `У батареї <b>≈${nf2.format(soc / 100 * CAPACITY_WH / 1000)} kWh</b> з ${nf2.format(CAPACITY_WH / 1000)}`;
+  $("state").innerHTML = chg > 0 ? "<b>Заряджається</b>" : dis > 0 ? "<b>Розряджається</b>" : soc >= 100 ? "<b>Повна</b>, в очікуванні" : "<b>В очікуванні</b>";
+  const eta = chg > 0 ? dur((100 - soc) / 100 * CAPACITY_WH / chg) : dis > 0 ? dur((soc - MIN_SOC) / 100 * CAPACITY_WH / dis) : null;
+  $("eta").innerHTML = eta ? (chg > 0 ? `До повного: <b>≈${eta}</b>` : `Вистачить на: <b>≈${eta}</b>`) : "";
   $("chg").innerHTML = chg == null ? "—" : `${fmt(chg)}<small>W</small>`;
   $("dis").innerHTML = dis == null ? "—" : `${fmt(dis)}<small>W</small>`;
   $("load").innerHTML = load == null ? "—" : `${fmt(load)}<small>W</small>`;
+  $("pv").innerHTML = pv == null ? "—" : `${fmt(pv)}<small>W</small>`;
+  $("pvNote").textContent = pv > 0 ? "генерація зараз" : "панелі зараз не генерують";
+  $("grid").innerHTML = grid == null ? "—" : `${fmt(grid)}<small>W</small>`;
+  $("gridNote").textContent = grid > 0 ? "береться з мережі (за CT)" : grid < 0 ? "віддається в мережу (за CT)" : "0 W або лічильник (CT) не підключено";
+  $("profit").textContent = dev.profit == null || dev.profit === "" ? "—" : (n(dev.profit) != null ? nf2.format(n(dev.profit)) : dev.profit);
+  const rt = n(dev.report_time);
+  $("report").textContent = rt ? hhmm(rt > 1e12 ? rt / 1000 : rt) : "—";
+  $("reportNote").textContent = rt ? `${ddmm(rt > 1e12 ? rt / 1000 : rt)} · ${ago(now - (rt > 1e12 ? rt / 1000 : rt))}` : "—";
 
-  const now = Date.now() / 1000;
-  const age = last.t ? now - last.t : null;
-  const pill = $("status");
-  if (age == null) { pill.className = "pill"; $("statusIc").textContent = "…"; $("statusText").textContent = "Ще немає вимірювань"; }
-  else if (age < 40 * 60) { pill.className = "pill ok"; $("statusIc").textContent = "✓"; $("statusText").textContent = `Дані від ${hhmm(last.t)} (${Math.round(age / 60)} хв тому)`; }
-  else { pill.className = "pill warn"; $("statusIc").textContent = "!"; $("statusText").textContent = `Давно немає нових даних · востаннє ${fmtTime(last.t)}`; }
+  // today
+  const d0 = startOfDay(now), todayRows = rows.filter(r => r.t >= d0);
+  $("tChg").innerHTML = kwh(energy(rows, "chg", d0, now));
+  $("tDis").innerHTML = kwh(energy(rows, "dis", d0, now));
+  $("tLoad").innerHTML = kwh(energy(rows, "load", d0, now));
+  $("tPv").innerHTML = kwh(energy(rows, "pv", d0, now));
+  const socs = todayRows.map(r => r.soc).filter(v => v != null);
+  $("tSoc").innerHTML = socs.length ? `${fmt(Math.min(...socs))}–${fmt(Math.max(...socs))}<small>%</small>` : "—";
+  const peaks = todayRows.flatMap(r => [r.chg, r.dis]).filter(v => v != null);
+  $("tPeak").innerHTML = peaks.length ? `${fmt(Math.max(...peaks))}<small>W</small>` : "—";
+  $("todayNote").textContent = todayRows.length ? `з ${hhmm(todayRows[0].t)}, вимірювань: ${todayRows.length}` : "сьогодні ще немає вимірювань";
+
+  // info
+  $("iName").textContent = dev.name || "—";
+  $("iType").textContent = dev.type || "—";
+  $("iFw").textContent = dev.version || "—";
+  $("iNum").textContent = dev.battery_num ?? "—";
+  $("iCap").textContent = `${nf2.format(CAPACITY_WH / 1000)} kWh`;
+  $("iBle").textContent = dev.bluetooth_name || "—";
+  $("iTz").textContent = dev.timeZone || "—";
+  $("iChecked").textContent = payload.checked ? `${fmtTime(payload.checked)} (${ago(now - payload.checked)})` : "—";
+  $("iRows").textContent = rows.length;
+  $("iSince").textContent = rows.length ? fmtTime(rows[0].t) : "—";
 
   drawCharts(rows);
-  $("histTable").innerHTML = rows.slice(-100).reverse().map(r =>
-    `<tr><td>${fmtTime(r.t)}</td><td class="num">${fmt(r.soc)}</td><td class="num">${fmt(r.chg)}</td><td class="num">${fmt(r.dis)}</td><td class="num">${fmt(r.load)}</td></tr>`
-  ).join("") || `<tr><td colspan="5">Ще немає вимірювань</td></tr>`;
+  $("histTable").innerHTML = rows.slice(-200).reverse().map(r =>
+    `<tr><td>${fmtTime(r.t)}</td><td class="num">${fmt(r.soc)}</td><td class="num">${fmt(r.chg)}</td><td class="num">${fmt(r.dis)}</td><td class="num">${fmt(r.load)}</td><td class="num">${fmt(r.pv)}</td><td class="num">${fmt(r.grid)}</td></tr>`
+  ).join("") || `<tr><td colspan="7">Ще немає вимірювань</td></tr>`;
 }
 
 /* ---------- charts ---------- */
 const NS = "http://www.w3.org/2000/svg";
 const el = (tag, attrs, parent) => { const e = document.createElementNS(NS, tag); for (const k in attrs) e.setAttribute(k, attrs[k]); parent && parent.appendChild(e); return e; };
-function niceStep(span, target) {
-  const raw = span / target, p = Math.pow(10, Math.floor(Math.log10(raw))), m = raw / p;
-  return (m <= 1 ? 1 : m <= 2 ? 2 : m <= 2.5 ? 2.5 : m <= 5 ? 5 : 10) * p;
+function niceStep(span, target) { const raw = span / target, p = Math.pow(10, Math.floor(Math.log10(raw))), m = raw / p; return (m <= 1 ? 1 : m <= 2 ? 2 : m <= 2.5 ? 2.5 : m <= 5 ? 5 : 10) * p; }
+function niceRange(vals, floorMax) {
+  let lo = Math.min(0, ...vals), hi = Math.max(floorMax || 0, ...vals);
+  const st = niceStep((hi - lo) || 1, 4);
+  lo = Math.floor(lo / st) * st; hi = Math.ceil(hi / st) * st; if (hi === lo) hi = lo + st;
+  return [lo, hi, st];
 }
-function drawChart(box, rows, cfg) {
+function setupTip(box) { const tip = document.createElement("div"); tip.className = "tip"; box.appendChild(tip); return tip; }
+function placeTip(tip, box, px, W) {
+  tip.style.display = "block";
+  const left = (px / W) * box.clientWidth;
+  tip.style.left = Math.min(Math.max(0, left + 12), box.clientWidth - tip.offsetWidth) + "px"; tip.style.top = "6px";
+}
+
+function drawLine(box, rows, cfg) {
   const W = box.clientWidth, H = box.clientHeight;
   box.innerHTML = "";
   const svg = el("svg", { viewBox: `0 0 ${W} ${H}`, role: "img", "aria-label": cfg.label }, box);
-  const tip = document.createElement("div"); tip.className = "tip"; box.appendChild(tip);
+  const tip = setupTip(box);
   const now = Date.now() / 1000, t0 = now - range;
   const data = rows.filter(r => r.t >= t0);
   const m = { l: 44, r: 12, t: 8, b: 22 }, pw = W - m.l - m.r, ph = H - m.t - m.b;
-  let lo = cfg.min, hi = cfg.max;
-  if (lo == null) {
-    const vals = data.flatMap(r => cfg.series.map(s => r[s.key])).filter(v => v != null);
-    lo = 0; hi = Math.max(cfg.floorMax || 0, ...vals);
-    const st = niceStep(hi || 1, 4); hi = Math.ceil(hi / st) * st || st;
-  }
+  let lo = cfg.min, hi = cfg.max, yst = cfg.yStep;
+  if (lo == null) [lo, hi, yst] = niceRange(data.flatMap(r => cfg.series.map(s => r[s.key])).filter(v => v != null), cfg.floorMax);
   const x = t => m.l + ((t - t0) / range) * pw, y = v => m.t + (1 - (v - lo) / (hi - lo)) * ph;
-  const g = el("g", { class: "grid" }, svg), yst = cfg.yStep || niceStep(hi - lo, 4);
+  const g = el("g", { class: "grid" }, svg);
   for (let v = lo; v <= hi + 1e-9; v += yst) {
     el("line", { x1: m.l, x2: m.l + pw, y1: y(v), y2: y(v) }, g);
     el("text", { x: m.l - 8, y: y(v) + 4, "text-anchor": "end" }, svg).textContent = nf.format(v);
   }
-  const xst = { 21600: 3600, 86400: 14400, 604800: 86400, 1209600: 172800 }[range];
+  if (lo < 0 && hi > 0) el("line", { class: "zero", x1: m.l, x2: m.l + pw, y1: y(0), y2: y(0) }, svg);
+  const xst = { 21600: 3600, 86400: 14400, 259200: 86400, 604800: 86400, 1209600: 172800 }[range];
   const tz = new Date().getTimezoneOffset() * 60;
   for (let t = Math.ceil((t0 - tz) / xst) * xst + tz; t <= now; t += xst) {
     if (x(t) < m.l + 16 || x(t) > m.l + pw - 14) continue;
-    el("text", { x: x(t), y: H - 4, "text-anchor": "middle" }, svg).textContent = range > 86400 ? ddmm(t) : hhmm(t);
+    el("text", { x: x(t), y: H - 4, "text-anchor": "middle" }, svg).textContent = range > 86400 && xst >= 86400 ? ddmm(t) : (range > 86400 ? `${ddmm(t)} ${hhmm(t)}` : hhmm(t));
   }
-  if (data.length < 2) {
-    const tx = el("text", { class: "empty", x: m.l + pw / 2, y: m.t + ph / 2, "text-anchor": "middle" }, svg);
-    tx.textContent = data.length ? "Збираю дані…" : "Немає даних за цей проміжок";
+  if (!data.length) {
+    el("text", { class: "empty", x: m.l + pw / 2, y: m.t + ph / 2, "text-anchor": "middle" }, svg).textContent = "Немає даних за цей проміжок";
     return;
   }
-  const gap = 45 * 60;
   cfg.series.forEach(s => {
-    let d = "", area = "", prevT = null, segStart = null;
+    let d = "", area = "", prevT = null, segStart = null; const singles = [];
     const close = lt => { if (cfg.area && segStart != null) area += `L${x(lt)},${y(lo)}L${x(segStart)},${y(lo)}Z`; };
-    data.forEach(r => {
+    data.forEach((r, i) => {
       const v = r[s.key]; if (v == null) return;
-      const brk = prevT == null || r.t - prevT > gap;
+      const brk = prevT == null || r.t - prevT > GAP;
       if (brk) { if (prevT != null) close(prevT); segStart = r.t; area += `M${x(r.t)},${y(v)}`; } else area += `L${x(r.t)},${y(v)}`;
-      d += (brk ? "M" : "L") + x(r.t) + "," + y(v); prevT = r.t;
+      d += (brk ? "M" : "L") + x(r.t) + "," + y(v);
+      const next = data[i + 1];
+      if (brk && (!next || next[s.key] == null || next.t - r.t > GAP)) singles.push(r);  // isolated point: draw a dot
+      prevT = r.t;
     });
     close(prevT);
     if (cfg.area) el("path", { d: area, fill: s.color, "fill-opacity": 0.12 }, svg);
     el("path", { d, fill: "none", stroke: s.color, "stroke-width": 2, "stroke-linejoin": "round", "stroke-linecap": "round" }, svg);
+    singles.forEach(r => el("circle", { cx: x(r.t), cy: y(r[s.key]), r: 4, fill: s.color, stroke: "var(--surface-1)", "stroke-width": 2 }, svg));
   });
   const cross = el("line", { y1: m.t, y2: m.t + ph, stroke: "var(--axis)", visibility: "hidden" }, svg);
   const dots = cfg.series.map(s => el("circle", { r: 4.5, fill: s.color, stroke: "var(--surface-1)", "stroke-width": 2, visibility: "hidden" }, svg));
@@ -376,7 +524,7 @@ function drawChart(box, rows, cfg) {
     const rect = svg.getBoundingClientRect();
     const t = t0 + (((ev.clientX - rect.left) * (W / rect.width) - m.l) / pw) * range;
     let best = data[0]; for (const r of data) if (Math.abs(r.t - t) < Math.abs(best.t - t)) best = r;
-    if (Math.abs(best.t - t) > gap) return hide();
+    if (Math.abs(best.t - t) > Math.max(GAP, range / 40)) return hide();
     const bx = x(best.t);
     cross.setAttribute("x1", bx); cross.setAttribute("x2", bx); cross.setAttribute("visibility", "visible");
     let html = `<b>${fmtTime(best.t)}</b>`;
@@ -386,21 +534,63 @@ function drawChart(box, rows, cfg) {
       dots[i].setAttribute("cx", bx); dots[i].setAttribute("cy", y(v)); dots[i].setAttribute("visibility", "visible");
       html += `<div class="row"><span class="sw" style="background:${s.color}"></span>${s.name}: <b>${fmt(v)} ${s.unit}</b></div>`;
     });
-    tip.innerHTML = html; tip.style.display = "block";
-    const left = (bx / W) * box.clientWidth;
-    tip.style.left = Math.min(Math.max(0, left + 12), box.clientWidth - tip.offsetWidth) + "px"; tip.style.top = "6px";
+    tip.innerHTML = html; placeTip(tip, box, bx, W);
   });
 }
+
+function drawDays(box, rows, series) {
+  const W = box.clientWidth, H = box.clientHeight;
+  box.innerHTML = "";
+  const svg = el("svg", { viewBox: `0 0 ${W} ${H}`, role: "img", "aria-label": "Енергія по днях" }, box);
+  const tip = setupTip(box);
+  const now = Date.now() / 1000, days = [];
+  for (let i = 13; i >= 0; i--) {
+    const s = startOfDay(now) - i * 86400 + 3 * 3600, d0 = startOfDay(s), d1 = d0 + 86400;  // +3h survives DST shifts
+    const vals = series.map(se => { const wh = energy(rows, se.key, d0, Math.min(d1, now)); return wh == null ? null : wh / 1000; });
+    days.push({ d0, vals });
+  }
+  const m = { l: 44, r: 12, t: 8, b: 22 }, pw = W - m.l - m.r, ph = H - m.t - m.b;
+  const [lo, hi, st] = niceRange(days.flatMap(d => d.vals).filter(v => v != null), 0.5);
+  const y = v => m.t + (1 - (v - lo) / (hi - lo)) * ph;
+  const g = el("g", { class: "grid" }, svg);
+  for (let v = lo; v <= hi + 1e-9; v += st) {
+    el("line", { x1: m.l, x2: m.l + pw, y1: y(v), y2: y(v) }, g);
+    el("text", { x: m.l - 8, y: y(v) + 4, "text-anchor": "end" }, svg).textContent = nf2.format(v);
+  }
+  const slot = pw / days.length, bw = Math.max(3, Math.min(14, (slot - 10) / series.length - 2));
+  const groupW = series.length * bw + (series.length - 1) * 2;
+  days.forEach((d, i) => {
+    const cx = m.l + slot * i + slot / 2;
+    if (i % (W < 600 ? 2 : 1) === 0) el("text", { x: cx, y: H - 4, "text-anchor": "middle" }, svg).textContent = ddmm(d.d0);
+    d.vals.forEach((v, j) => {
+      if (v == null || v <= 0) return;
+      const bx = cx - groupW / 2 + j * (bw + 2), top = y(v), h = Math.max(1, y(0) - top);
+      const r = Math.min(4, bw / 2, h);
+      el("path", { d: `M${bx},${y(0)}V${top + r}Q${bx},${top} ${bx + r},${top}H${bx + bw - r}Q${bx + bw},${top} ${bx + bw},${top + r}V${y(0)}Z`, fill: series[j].color }, svg);
+    });
+    const hit = el("rect", { x: m.l + slot * i, y: m.t, width: slot, height: ph, fill: "transparent" }, svg);
+    hit.addEventListener("pointerenter", () => {
+      tip.innerHTML = `<b>${new Date(d.d0 * 1000).toLocaleDateString("uk-UA", { weekday: "short", day: "2-digit", month: "2-digit" })}</b>` +
+        series.map((se, j) => `<div class="row"><span class="sw" style="background:${se.color}"></span>${se.name}: <b>${d.vals[j] == null ? "немає даних" : nf2.format(d.vals[j]) + " kWh"}</b></div>`).join("");
+      placeTip(tip, box, cx, W);
+    });
+    hit.addEventListener("pointerleave", () => (tip.style.display = "none"));
+  });
+}
+
 function drawCharts(rows) {
-  const css = getComputedStyle(document.documentElement), c = n => css.getPropertyValue(n).trim();
-  drawChart($("chartSoc"), rows, { label: "Заряд батареї у відсотках", min: 0, max: 100, yStep: 25, area: true,
+  const css = getComputedStyle(document.documentElement), c = v => css.getPropertyValue(v).trim();
+  drawLine($("chartSoc"), rows, { label: "Заряд батареї у відсотках", min: 0, max: 100, yStep: 25, area: true,
     series: [{ key: "soc", name: "Заряд", unit: "%", color: c("--series-1") }] });
-  drawChart($("chartPow"), rows, { label: "Потужність заряду, розряду і навантаження у ватах", floorMax: 100,
-    series: [
-      { key: "chg", name: "Заряд", unit: "W", color: c("--series-1") },
-      { key: "dis", name: "Розряд", unit: "W", color: c("--series-2") },
-      { key: "load", name: "Навантаження", unit: "W", color: c("--series-3") },
-    ] });
+  drawLine($("chartBat"), rows, { label: "Потужність заряду і розряду, W", floorMax: 100,
+    series: [{ key: "chg", name: "Заряд", unit: "W", color: c("--series-1") }, { key: "dis", name: "Розряд", unit: "W", color: c("--series-2") }] });
+  drawLine($("chartHome"), rows, { label: "Навантаження, сонце і мережа, W", floorMax: 100,
+    series: [{ key: "load", name: "Навантаження", unit: "W", color: c("--series-3") }, { key: "pv", name: "Сонце", unit: "W", color: c("--series-4") }, { key: "grid", name: "Мережа", unit: "W", color: c("--series-5") }] });
+  drawDays($("chartDays"), rows, [
+    { key: "chg", name: "Заряджено", color: c("--series-1") },
+    { key: "dis", name: "Віддано", color: c("--series-2") },
+    { key: "load", name: "Спожито", color: c("--series-3") },
+  ]);
 }
 
 $("range").addEventListener("click", ev => {
