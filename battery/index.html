@@ -1,0 +1,421 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>Батарея</title>
+<style>
+:root {
+  color-scheme: dark;
+  --page: #0b0b0b; --surface-1: #191919; --surface-2: #232323;
+  --text-primary: #efefef; --text-secondary: #9c9c9c;
+  --grid: #303030; --axis: #474747; --border: rgba(255,255,255,0.10);
+  --series-1: #338ced; --series-2: #e76624; --series-3: #00a888;
+  --good: #0aac23; --warning: #fbb315; --critical: #dc3c3d;
+}
+@media (prefers-color-scheme: light) {
+  :root {
+    color-scheme: light;
+    --page: #f9f9f9; --surface-1: #ffffff; --surface-2: #f1f1f1;
+    --text-primary: #191919; --text-secondary: #666666;
+    --grid: #e7e7e7; --axis: #c2c2c2; --border: rgba(11,11,11,0.10);
+    --series-1: #257de0; --series-2: #f47230; --series-3: #00b894;
+  }
+}
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--page); color: var(--text-primary); font: 15px/1.45 system-ui, -apple-system, "Segoe UI", sans-serif; }
+main { max-width: 1100px; margin: 0 auto; padding: 24px 18px 48px; }
+[hidden] { display: none !important; }
+
+/* login */
+.login { min-height: 100vh; display: grid; place-items: center; padding: 20px; }
+.login form { width: 100%; max-width: 340px; background: var(--surface-1); border: 1px solid var(--border); border-radius: 16px; padding: 26px 24px; }
+.login h1 { font-size: 20px; margin: 0 0 4px; }
+.login p { margin: 0 0 18px; color: var(--text-secondary); font-size: 13px; }
+.login label { display: block; font-size: 13px; color: var(--text-secondary); margin: 12px 0 5px; }
+.login input[type=text], .login input[type=password] {
+  width: 100%; padding: 10px 12px; font: inherit; color: var(--text-primary);
+  background: var(--surface-2); border: 1px solid var(--border); border-radius: 10px; outline: none;
+}
+.login input:focus { border-color: var(--series-1); }
+.login .remember { display: flex; align-items: center; gap: 8px; margin-top: 14px; color: var(--text-secondary); font-size: 13px; }
+.login button {
+  width: 100%; margin-top: 18px; padding: 11px; font: inherit; font-weight: 600; border: 0; border-radius: 10px;
+  background: var(--series-1); color: #fff; cursor: pointer;
+}
+.login button:disabled { opacity: .6; cursor: default; }
+.login .err { color: var(--critical); font-size: 13px; margin-top: 12px; min-height: 18px; }
+
+/* dashboard */
+header { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 16px; margin-bottom: 18px; }
+h1.t { font-size: 22px; font-weight: 650; margin: 0; }
+.sub { color: var(--text-secondary); font-size: 13px; }
+.spacer { flex: 1; }
+.pill { display: inline-flex; align-items: center; gap: 7px; padding: 4px 11px 4px 9px; border-radius: 999px; border: 1px solid var(--border); background: var(--surface-1); font-size: 13px; }
+.pill .dot { width: 8px; height: 8px; border-radius: 50%; background: var(--text-secondary); }
+.pill.ok .dot { background: var(--good); } .pill.warn .dot { background: var(--warning); } .pill.bad .dot { background: var(--critical); }
+.ghost { background: none; border: 1px solid var(--border); color: var(--text-secondary); border-radius: 9px; padding: 5px 11px; font: inherit; font-size: 13px; cursor: pointer; }
+.card { background: var(--surface-1); border: 1px solid var(--border); border-radius: 14px; padding: 16px 18px; }
+.card h2 { font-size: 13px; font-weight: 600; color: var(--text-secondary); margin: 0 0 10px; }
+.tiles { display: grid; grid-template-columns: 1.4fr repeat(3, 1fr); gap: 12px; }
+@media (max-width: 860px) { .tiles { grid-template-columns: repeat(2, 1fr); } .tiles .hero { grid-column: 1 / -1; } }
+.tile .label { font-size: 13px; color: var(--text-secondary); }
+.tile .value { font-size: 30px; font-weight: 650; line-height: 1.15; margin-top: 4px; }
+.tile .value small { font-size: 15px; font-weight: 500; color: var(--text-secondary); margin-left: 3px; }
+.tile .note { font-size: 13px; color: var(--text-secondary); margin-top: 4px; }
+.hero .value { font-size: 52px; }
+.socbar { height: 10px; border-radius: 5px; background: var(--surface-2); margin-top: 12px; overflow: hidden; }
+.socbar > div { height: 100%; border-radius: 5px; background: var(--series-1); width: 0; transition: width .6s; }
+.toolbar { display: flex; align-items: center; gap: 8px; margin: 20px 0 10px; }
+.toolbar h2 { margin: 0; font-size: 15px; font-weight: 600; }
+.seg { display: inline-flex; background: var(--surface-1); border: 1px solid var(--border); border-radius: 9px; padding: 2px; }
+.seg button { border: 0; background: none; color: var(--text-secondary); font: inherit; font-size: 13px; padding: 4px 11px; border-radius: 7px; cursor: pointer; }
+.seg button[aria-pressed="true"] { background: var(--surface-2); color: var(--text-primary); font-weight: 600; }
+.charts { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+@media (max-width: 860px) { .charts { grid-template-columns: 1fr; } }
+.chart { position: relative; height: 230px; }
+.chart svg { width: 100%; height: 100%; display: block; overflow: visible; }
+.chart text { fill: var(--text-secondary); font-size: 11px; font-variant-numeric: tabular-nums; }
+.chart .grid line { stroke: var(--grid); }
+.chart .empty { font-size: 13px; }
+.legend { display: flex; flex-wrap: wrap; gap: 6px 14px; font-size: 13px; color: var(--text-secondary); margin: -4px 0 6px; }
+.legend i { display: inline-block; width: 10px; height: 3px; border-radius: 2px; vertical-align: middle; margin-right: 6px; }
+.tip { position: absolute; pointer-events: none; background: var(--surface-2); border: 1px solid var(--border); border-radius: 8px; padding: 7px 10px; font-size: 12px; white-space: nowrap; display: none; z-index: 2; box-shadow: 0 4px 16px rgba(0,0,0,.25); }
+.tip .row { display: flex; align-items: center; gap: 6px; }
+.tip .sw { width: 8px; height: 8px; border-radius: 2px; }
+details { margin-top: 12px; }
+details summary { cursor: pointer; color: var(--text-secondary); font-size: 13px; padding: 4px 0; }
+details .card { margin-top: 8px; max-height: 360px; overflow: auto; }
+table { width: 100%; border-collapse: collapse; font-size: 14px; }
+th { text-align: left; font-weight: 500; color: var(--text-secondary); font-size: 12px; padding: 4px 6px 6px; }
+td { padding: 7px 6px; border-top: 1px solid var(--grid); font-variant-numeric: tabular-nums; }
+.num { text-align: right; }
+.foot { margin-top: 18px; font-size: 12px; color: var(--text-secondary); }
+</style>
+</head>
+<body>
+
+<section class="login" id="loginView">
+  <form id="loginForm" autocomplete="on">
+    <h1>Батарея</h1>
+    <p>Увійдіть, щоб побачити дані.</p>
+    <label for="user">Логін</label>
+    <input type="text" id="user" name="username" autocomplete="username" required>
+    <label for="pass">Пароль</label>
+    <input type="password" id="pass" name="password" autocomplete="current-password" required>
+    <label class="remember"><input type="checkbox" id="remember" checked> Запам'ятати на цьому пристрої</label>
+    <button type="submit" id="loginBtn">Увійти</button>
+    <div class="err" id="loginErr" role="alert"></div>
+  </form>
+</section>
+
+<main id="dash" hidden>
+  <header>
+    <div>
+      <h1 class="t" id="title">Батарея</h1>
+      <div class="sub" id="subtitle">—</div>
+    </div>
+    <div class="spacer"></div>
+    <span class="pill" id="status"><span class="dot"></span><span id="statusIc">…</span><span id="statusText">—</span></span>
+    <button class="ghost" id="logout">Вийти</button>
+  </header>
+
+  <section class="tiles">
+    <div class="card tile hero">
+      <div class="label">Заряд батареї</div>
+      <div class="value" id="soc">—</div>
+      <div class="socbar"><div id="socBar"></div></div>
+      <div class="note" id="socNote">—</div>
+    </div>
+    <div class="card tile">
+      <div class="label">Заряджається</div>
+      <div class="value" id="chg">—</div>
+      <div class="note">потужність заряду</div>
+    </div>
+    <div class="card tile">
+      <div class="label">Віддає</div>
+      <div class="value" id="dis">—</div>
+      <div class="note">потужність розряду</div>
+    </div>
+    <div class="card tile">
+      <div class="label">Навантаження</div>
+      <div class="value" id="load">—</div>
+      <div class="note">споживання</div>
+    </div>
+  </section>
+
+  <div class="toolbar">
+    <h2>Історія</h2>
+    <div class="spacer"></div>
+    <div class="seg" id="range" role="group" aria-label="Проміжок часу">
+      <button data-r="21600">6 год</button>
+      <button data-r="86400" aria-pressed="true">24 год</button>
+      <button data-r="604800">7 днів</button>
+      <button data-r="1209600">14 днів</button>
+    </div>
+  </div>
+  <section class="charts">
+    <div class="card">
+      <h2>Заряд, %</h2>
+      <div class="chart" id="chartSoc"></div>
+    </div>
+    <div class="card">
+      <h2>Потужність, W</h2>
+      <div class="legend">
+        <span><i style="background:var(--series-1)"></i>Заряд</span>
+        <span><i style="background:var(--series-2)"></i>Розряд</span>
+        <span><i style="background:var(--series-3)"></i>Навантаження</span>
+      </div>
+      <div class="chart" id="chartPow" style="height:212px"></div>
+    </div>
+  </section>
+
+  <details>
+    <summary>Таблиця вимірювань</summary>
+    <div class="card">
+      <table>
+        <thead><tr><th>Час</th><th class="num">Заряд, %</th><th class="num">Заряд, W</th><th class="num">Розряд, W</th><th class="num">Навантаження, W</th></tr></thead>
+        <tbody id="histTable"></tbody>
+      </table>
+    </div>
+  </details>
+
+  <div class="foot">Дані з хмари Marstek: вона оновлюється приблизно кожні 10–15 хв, сторінка перевіряє нові дані кожні 2 хв. Дані зашифровані, і без пароля їх не прочитати.</div>
+</main>
+
+<script>
+const DATA_REPO = "joshbuysell/marstek-dashboard";
+const API_URL = `https://api.github.com/repos/${DATA_REPO}/contents/data.enc.json?ref=data`;
+const RAW_URL = `https://raw.githubusercontent.com/${DATA_REPO}/data/data.enc.json`;
+const STORE = "battery-dash-key";
+
+const $ = id => document.getElementById(id);
+const nf = new Intl.NumberFormat("uk-UA", { maximumFractionDigits: 1 });
+const fmt = v => (v == null ? "—" : nf.format(v));
+const enc = new TextEncoder();
+const unb64 = s => Uint8Array.from(atob(s), c => c.charCodeAt(0));
+const b64 = buf => btoa(String.fromCharCode(...new Uint8Array(buf)));
+const fmtTime = t => new Date(t * 1000).toLocaleString("uk-UA", { day: "2-digit", month: "2-digit", hour: "2-digit", minute: "2-digit" });
+const hhmm = t => new Date(t * 1000).toLocaleTimeString("uk-UA", { hour: "2-digit", minute: "2-digit" });
+const ddmm = t => new Date(t * 1000).toLocaleDateString("uk-UA", { day: "2-digit", month: "2-digit" });
+
+let key = null, keySalt = null, payload = null, range = 86400, lastFetchOk = null;
+
+/* ---------- crypto ---------- */
+async function deriveKey(login, password, saltB64, iterations) {
+  const base = await crypto.subtle.importKey("raw", enc.encode(`${login}\n${password}`), "PBKDF2", false, ["deriveKey"]);
+  return crypto.subtle.deriveKey(
+    { name: "PBKDF2", salt: unb64(saltB64), iterations, hash: "SHA-256" },
+    base, { name: "AES-GCM", length: 256 }, true, ["decrypt"]);
+}
+async function decryptBox(box, k) {
+  const plain = await crypto.subtle.decrypt({ name: "AES-GCM", iv: unb64(box.iv) }, k, unb64(box.ct));
+  return JSON.parse(new TextDecoder().decode(plain));
+}
+async function fetchBox() {
+  let res = await fetch(API_URL, { headers: { Accept: "application/vnd.github.raw" }, cache: "no-store" }).catch(() => null);
+  if (!res || !res.ok) res = await fetch(RAW_URL + "?t=" + Date.now(), { cache: "no-store" });
+  if (res.status === 404) throw new Error("nodata");
+  if (!res.ok) throw new Error("http " + res.status);
+  return res.json();
+}
+async function saveKey(k, salt) {
+  localStorage.setItem(STORE, JSON.stringify({ salt, raw: b64(await crypto.subtle.exportKey("raw", k)) }));
+}
+async function loadSavedKey() {
+  try {
+    const s = JSON.parse(localStorage.getItem(STORE) || sessionStorage.getItem(STORE) || "null");
+    if (!s) return null;
+    return { salt: s.salt, key: await crypto.subtle.importKey("raw", unb64(s.raw), "AES-GCM", true, ["decrypt"]) };
+  } catch { return null; }
+}
+
+/* ---------- login ---------- */
+$("loginForm").addEventListener("submit", async ev => {
+  ev.preventDefault();
+  const btn = $("loginBtn"), err = $("loginErr");
+  btn.disabled = true; err.textContent = ""; btn.textContent = "Перевіряю…";
+  try {
+    const box = await fetchBox();
+    const k = await deriveKey($("user").value.trim(), $("pass").value, box.salt, box.iter);
+    let data;
+    try { data = await decryptBox(box, k); } catch { throw new Error("auth"); }
+    key = k; keySalt = box.salt; payload = data; lastFetchOk = Date.now() / 1000;
+    const saved = JSON.stringify({ salt: box.salt, raw: b64(await crypto.subtle.exportKey("raw", k)) });
+    if ($("remember").checked) localStorage.setItem(STORE, saved); else sessionStorage.setItem(STORE, saved);
+    $("pass").value = "";
+    showDash();
+  } catch (e) {
+    err.textContent = e.message === "auth" ? "Неправильний логін або пароль."
+      : e.message === "nodata" ? "Даних ще немає: збирач на GitHub ще не запускався."
+      : "Не вдалося завантажити дані. Спробуйте ще раз.";
+  } finally {
+    btn.disabled = false; btn.textContent = "Увійти";
+  }
+});
+$("logout").addEventListener("click", () => {
+  localStorage.removeItem(STORE); sessionStorage.removeItem(STORE);
+  key = null; payload = null;
+  $("dash").hidden = true; $("loginView").hidden = false;
+});
+
+function showDash() {
+  $("loginView").hidden = true; $("dash").hidden = false;
+  render();
+}
+
+async function refresh() {
+  if (!key) return;
+  try {
+    const box = await fetchBox();
+    if (box.salt !== keySalt) throw new Error("rekeyed");
+    payload = await decryptBox(box, key);
+    lastFetchOk = Date.now() / 1000;
+  } catch (e) {
+    if (e.message === "rekeyed" || e.name === "OperationError") {  // password was changed
+      $("logout").click();
+      $("loginErr").textContent = "Пароль змінено. Увійдіть знову.";
+      return;
+    }
+  }
+  render();
+}
+
+/* ---------- render ---------- */
+function render() {
+  if (!payload) return;
+  const dev = (payload.devices || [])[0] || {};
+  const rows = payload.history || [];
+  const last = rows[rows.length - 1] || {};
+  const n = v => (v == null || v === "" || isNaN(+v) ? null : +v);
+
+  $("title").textContent = dev.name ? `Батарея · ${dev.name}` : "Батарея";
+  $("subtitle").textContent = [dev.type, dev.version != null ? `прошивка ${dev.version}` : null].filter(Boolean).join(" · ") || "Marstek";
+
+  const soc = n(dev.soc) ?? last.soc;
+  $("soc").innerHTML = soc == null ? "—" : `${fmt(soc)}<small>%</small>`;
+  $("socBar").style.width = (soc || 0) + "%";
+  const chg = n(dev.charge) ?? last.chg, dis = n(dev.discharge) ?? last.dis, load = n(dev.load) ?? last.load;
+  $("socNote").textContent = chg > 0 ? "Заряджається" : dis > 0 ? "Розряджається" : "В очікуванні";
+  $("chg").innerHTML = chg == null ? "—" : `${fmt(chg)}<small>W</small>`;
+  $("dis").innerHTML = dis == null ? "—" : `${fmt(dis)}<small>W</small>`;
+  $("load").innerHTML = load == null ? "—" : `${fmt(load)}<small>W</small>`;
+
+  const now = Date.now() / 1000;
+  const age = last.t ? now - last.t : null;
+  const pill = $("status");
+  if (age == null) { pill.className = "pill"; $("statusIc").textContent = "…"; $("statusText").textContent = "Ще немає вимірювань"; }
+  else if (age < 40 * 60) { pill.className = "pill ok"; $("statusIc").textContent = "✓"; $("statusText").textContent = `Дані від ${hhmm(last.t)} (${Math.round(age / 60)} хв тому)`; }
+  else { pill.className = "pill warn"; $("statusIc").textContent = "!"; $("statusText").textContent = `Давно немає нових даних · востаннє ${fmtTime(last.t)}`; }
+
+  drawCharts(rows);
+  $("histTable").innerHTML = rows.slice(-100).reverse().map(r =>
+    `<tr><td>${fmtTime(r.t)}</td><td class="num">${fmt(r.soc)}</td><td class="num">${fmt(r.chg)}</td><td class="num">${fmt(r.dis)}</td><td class="num">${fmt(r.load)}</td></tr>`
+  ).join("") || `<tr><td colspan="5">Ще немає вимірювань</td></tr>`;
+}
+
+/* ---------- charts ---------- */
+const NS = "http://www.w3.org/2000/svg";
+const el = (tag, attrs, parent) => { const e = document.createElementNS(NS, tag); for (const k in attrs) e.setAttribute(k, attrs[k]); parent && parent.appendChild(e); return e; };
+function niceStep(span, target) {
+  const raw = span / target, p = Math.pow(10, Math.floor(Math.log10(raw))), m = raw / p;
+  return (m <= 1 ? 1 : m <= 2 ? 2 : m <= 2.5 ? 2.5 : m <= 5 ? 5 : 10) * p;
+}
+function drawChart(box, rows, cfg) {
+  const W = box.clientWidth, H = box.clientHeight;
+  box.innerHTML = "";
+  const svg = el("svg", { viewBox: `0 0 ${W} ${H}`, role: "img", "aria-label": cfg.label }, box);
+  const tip = document.createElement("div"); tip.className = "tip"; box.appendChild(tip);
+  const now = Date.now() / 1000, t0 = now - range;
+  const data = rows.filter(r => r.t >= t0);
+  const m = { l: 44, r: 12, t: 8, b: 22 }, pw = W - m.l - m.r, ph = H - m.t - m.b;
+  let lo = cfg.min, hi = cfg.max;
+  if (lo == null) {
+    const vals = data.flatMap(r => cfg.series.map(s => r[s.key])).filter(v => v != null);
+    lo = 0; hi = Math.max(cfg.floorMax || 0, ...vals);
+    const st = niceStep(hi || 1, 4); hi = Math.ceil(hi / st) * st || st;
+  }
+  const x = t => m.l + ((t - t0) / range) * pw, y = v => m.t + (1 - (v - lo) / (hi - lo)) * ph;
+  const g = el("g", { class: "grid" }, svg), yst = cfg.yStep || niceStep(hi - lo, 4);
+  for (let v = lo; v <= hi + 1e-9; v += yst) {
+    el("line", { x1: m.l, x2: m.l + pw, y1: y(v), y2: y(v) }, g);
+    el("text", { x: m.l - 8, y: y(v) + 4, "text-anchor": "end" }, svg).textContent = nf.format(v);
+  }
+  const xst = { 21600: 3600, 86400: 14400, 604800: 86400, 1209600: 172800 }[range];
+  const tz = new Date().getTimezoneOffset() * 60;
+  for (let t = Math.ceil((t0 - tz) / xst) * xst + tz; t <= now; t += xst) {
+    if (x(t) < m.l + 16 || x(t) > m.l + pw - 14) continue;
+    el("text", { x: x(t), y: H - 4, "text-anchor": "middle" }, svg).textContent = range > 86400 ? ddmm(t) : hhmm(t);
+  }
+  if (data.length < 2) {
+    const tx = el("text", { class: "empty", x: m.l + pw / 2, y: m.t + ph / 2, "text-anchor": "middle" }, svg);
+    tx.textContent = data.length ? "Збираю дані…" : "Немає даних за цей проміжок";
+    return;
+  }
+  const gap = 45 * 60;
+  cfg.series.forEach(s => {
+    let d = "", area = "", prevT = null, segStart = null;
+    const close = lt => { if (cfg.area && segStart != null) area += `L${x(lt)},${y(lo)}L${x(segStart)},${y(lo)}Z`; };
+    data.forEach(r => {
+      const v = r[s.key]; if (v == null) return;
+      const brk = prevT == null || r.t - prevT > gap;
+      if (brk) { if (prevT != null) close(prevT); segStart = r.t; area += `M${x(r.t)},${y(v)}`; } else area += `L${x(r.t)},${y(v)}`;
+      d += (brk ? "M" : "L") + x(r.t) + "," + y(v); prevT = r.t;
+    });
+    close(prevT);
+    if (cfg.area) el("path", { d: area, fill: s.color, "fill-opacity": 0.12 }, svg);
+    el("path", { d, fill: "none", stroke: s.color, "stroke-width": 2, "stroke-linejoin": "round", "stroke-linecap": "round" }, svg);
+  });
+  const cross = el("line", { y1: m.t, y2: m.t + ph, stroke: "var(--axis)", visibility: "hidden" }, svg);
+  const dots = cfg.series.map(s => el("circle", { r: 4.5, fill: s.color, stroke: "var(--surface-1)", "stroke-width": 2, visibility: "hidden" }, svg));
+  const hit = el("rect", { x: m.l, y: m.t, width: pw, height: ph, fill: "transparent" }, svg);
+  const hide = () => { cross.setAttribute("visibility", "hidden"); dots.forEach(d => d.setAttribute("visibility", "hidden")); tip.style.display = "none"; };
+  hit.addEventListener("pointerleave", hide);
+  hit.addEventListener("pointermove", ev => {
+    const rect = svg.getBoundingClientRect();
+    const t = t0 + (((ev.clientX - rect.left) * (W / rect.width) - m.l) / pw) * range;
+    let best = data[0]; for (const r of data) if (Math.abs(r.t - t) < Math.abs(best.t - t)) best = r;
+    if (Math.abs(best.t - t) > gap) return hide();
+    const bx = x(best.t);
+    cross.setAttribute("x1", bx); cross.setAttribute("x2", bx); cross.setAttribute("visibility", "visible");
+    let html = `<b>${fmtTime(best.t)}</b>`;
+    cfg.series.forEach((s, i) => {
+      const v = best[s.key];
+      if (v == null) { dots[i].setAttribute("visibility", "hidden"); return; }
+      dots[i].setAttribute("cx", bx); dots[i].setAttribute("cy", y(v)); dots[i].setAttribute("visibility", "visible");
+      html += `<div class="row"><span class="sw" style="background:${s.color}"></span>${s.name}: <b>${fmt(v)} ${s.unit}</b></div>`;
+    });
+    tip.innerHTML = html; tip.style.display = "block";
+    const left = (bx / W) * box.clientWidth;
+    tip.style.left = Math.min(Math.max(0, left + 12), box.clientWidth - tip.offsetWidth) + "px"; tip.style.top = "6px";
+  });
+}
+function drawCharts(rows) {
+  const css = getComputedStyle(document.documentElement), c = n => css.getPropertyValue(n).trim();
+  drawChart($("chartSoc"), rows, { label: "Заряд батареї у відсотках", min: 0, max: 100, yStep: 25, area: true,
+    series: [{ key: "soc", name: "Заряд", unit: "%", color: c("--series-1") }] });
+  drawChart($("chartPow"), rows, { label: "Потужність заряду, розряду і навантаження у ватах", floorMax: 100,
+    series: [
+      { key: "chg", name: "Заряд", unit: "W", color: c("--series-1") },
+      { key: "dis", name: "Розряд", unit: "W", color: c("--series-2") },
+      { key: "load", name: "Навантаження", unit: "W", color: c("--series-3") },
+    ] });
+}
+
+$("range").addEventListener("click", ev => {
+  const b = ev.target.closest("button"); if (!b) return;
+  range = +b.dataset.r;
+  $("range").querySelectorAll("button").forEach(x => x.setAttribute("aria-pressed", x === b));
+  payload && drawCharts(payload.history || []);
+});
+window.addEventListener("resize", () => payload && drawCharts(payload.history || []));
+
+(async () => {
+  const saved = await loadSavedKey();
+  if (saved) { key = saved.key; keySalt = saved.salt; await refresh(); if (payload) showDash(); }
+  setInterval(refresh, 120000);
+})();
+</script>
+</body>
+</html>
