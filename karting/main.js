@@ -151,10 +151,10 @@
   // якщо телефон не встигає, зменшуємо роздільність, а потім вимикаємо тіні
   function tune(ms) {
     if (document.hidden || mode === 'map' || !(ms > 0 && ms < 250)) return; fSum += ms; if (++fN < 90) return; const avg = fSum / fN; fSum = fN = 0; if (avg < 24) return;
-    const r = W.R.getPixelRatio(); if (r > .8) { W.R.setPixelRatio(Math.max(.75, r * .8)); W.resize(); } else if (W.R.shadowMap.autoUpdate) W.noShadows();
+    if (W.plain()) return; const r = W.R.getPixelRatio(); if (r > .8) { W.R.setPixelRatio(Math.max(.75, r * .8)); W.resize(); } else if (W.R.shadowMap.autoUpdate) W.noShadows();
   }
   function frame(now) {
-    raf = requestAnimationFrame(frame); const raw = now - prev, dt = Math.min(.05, raw / 1000 || 0); prev = now; tune(raw); tick(dt); if (mode !== 'map') W.R.render(W.S, W.cam);
+    raf = requestAnimationFrame(frame); const raw = now - prev, dt = Math.min(.05, raw / 1000 || 0); prev = now; tune(raw); tick(dt); if (mode !== 'map') W.render();
   }
   function tick(dt) {
     if (mode === 'map') return; if (mode === 'menu') { W.top(false); W.S.fog.near = 45; W.S.fog.far = 150; menuT += dt; const p = pose(menuT * .8 + 8); me.set(p.x, p.y, p.z, p.psi, Math.atan(p.k * 1.05), T.slope(p.i), p.v, dt); gh.G.visible = false; me.dr.visible = true; const a = p.psi + .5 + menuT * .22, e = innerWidth > 900 ? 1.1 : 0; W.cam.position.set(p.x - Math.cos(a) * 3.7, p.y + 1.35, p.z - Math.sin(a) * 3.7); W.cam.near = .08; W.cam.fov = 60; W.cam.updateProjectionMatrix(); W.cam.lookAt(p.x + Math.sin(a) * e, p.y + .55, p.z - Math.cos(a) * e); camInit = true; return; }
@@ -198,6 +198,6 @@
   $('bMenu').onclick = () => drill ? openMap(drill.id - 1) : toMenu(); $('bCam').onclick = cycle; $('bReset').onclick = recover; $('bSlow').onclick = () => { slow = slow === 1 ? .5 : slow === .5 ? .25 : 1; $('bSlow').textContent = `Швидкість ${String(slow).replace('.', ',')}×`; };
   for (const q of ['oLine', 'oMu', 'oKg']) $(q).onchange = setup;
   setup();
-  window.SIM = { tick, get kart() { return kart; }, get mode() { return mode; }, get zones() { return zones; }, get res() { return res; }, laps, set auto(v) { auto = v; }, keys, run(t) { for (let i = 0; i < t * 60; i++) tick(1 / 60); W.R.render(W.S, W.cam); }, cam(n) { camMode = n; camInit = true; }, info: () => W.R.info.render, idealTime: () => id.time };
+  window.SIM = { tick, get kart() { return kart; }, get mode() { return mode; }, get zones() { return zones; }, get res() { return res; }, laps, set auto(v) { auto = v; }, keys, run(t) { for (let i = 0; i < t * 60; i++) tick(1 / 60); W.render(); }, cam(n) { camMode = n; camInit = true; }, info: () => W.R.info.render, idealTime: () => id.time };
   requestAnimationFrame(frame);
 })();
