@@ -19,7 +19,7 @@
 
   // пандус: рівний ухил із заокругленими кінцями
   const smooth = t => { t = Math.max(0, Math.min(1, t)); const e = 0.2, m = 1 / (1 - e); return t < e ? m * t * t / (2 * e) : t > 1 - e ? 1 - m * (1 - t) * (1 - t) / (2 * e) : m * (t - e / 2); };
-  // рівномірна вибірка замкненої ламаної + легке згладжування стиків дуг і прямих
+  // рівномірна вибірка замкненої ламаної + згладжування: на відео «язик» і хайпін м'якші, ніж на схемі
   function resample(P, N) {
     const c = [0]; for (let i = 0; i < P.length; i++) { const a = P[i], b = P[(i + 1) % P.length]; c.push(c[i] + Math.hypot(b[0] - a[0], b[1] - a[1])); }
     const L = c[P.length], out = []; let k = 0;
@@ -28,10 +28,10 @@
   }
   const N = Math.round(LEN / DS);
   let R = resample(raw, N).out;
-  for (let k = 0; k < 6; k++) R = R.map((p, i) => { const a = R[(i + N - 1) % N], b = R[(i + 1) % N]; return [(a[0] + 2 * p[0] + b[0]) / 4, (a[1] + 2 * p[1] + b[1]) / 4]; });
+  for (let k = 0; k < 60; k++) R = R.map((p, i) => { const a = R[(i + N - 1) % N], b = R[(i + 1) % N]; return [(a[0] + 2 * p[0] + b[0]) / 4, (a[1] + 2 * p[1] + b[1]) / 4]; });
   const rs = resample(R, N), K = LEN / rs.L;
   const x = new Float64Array(N), z = new Float64Array(N), y = new Float64Array(N), psi = new Float64Array(N), k = new Float64Array(N), wl = new Float64Array(N), wr = new Float64Array(N);
-  const HW = 2.5 * K;
+  const HW = 3.5; // оцінка: ширина 7 м
   rs.out.forEach((p, i) => { x[i] = p[0] * K; z[i] = p[1] * K; });
   const mod = i => ((i % N) + N) % N;
   const wrap = a => Math.atan2(Math.sin(a), Math.cos(a));
@@ -62,8 +62,8 @@
   /* ШИКАНИ з шин (зі слів пілота, грудень 2026). s — метри від старту, side: −1 ліворуч, 1 праворуч,
      w — на скільки метрів шини виступають від краю. Після зміни: node tools/optimize.js */
   T.blocks = [
-    { s: 115, side: -1, w: 3 }, { s: 130, side: 1, w: 3 }, { s: 145, side: -1, w: 3 },   // міст
-    { s: 248.5, side: -1, w: 3.2 }, { s: 255.5, side: 1, w: 3.2 }                             // вхід під міст
+    { s: 115, side: -1, w: 3.6 }, { s: 130, side: 1, w: 3.6 }, { s: 145, side: -1, w: 3.6 },   // міст
+    { s: 228, side: -1, w: 4.6 }, { s: 234.5, side: 1, w: 4.6 }                            // ПЕРЕД заїздом під міст (міст починається на s ≈ 237)
   ];
   T.stackR = 0.31; T.stacks = [];
   for (const b of T.blocks) { const i = mod(Math.round(b.s / DS)), e = b.side < 0 ? wl[i] : wr[i]; b.i = i; b.edge = b.side * (e - b.w); for (let o = e - b.w + T.stackR; o < e + 0.1; o += 0.62) { const n = b.side * o; T.stacks.push({ s: b.s, n, i, x: x[i] - Math.sin(psi[i]) * n, z: z[i] + Math.cos(psi[i]) * n, y: y[i] }); } }
@@ -76,15 +76,15 @@
     { name: '«Язик»', dir: 'Л', at: [2.5, -44.5], a: 5, b: 5 },
     { name: 'Вихід на міст', dir: 'П', at: [11, -40], a: 5, b: 6 },
     { name: 'Розворот після спуску', dir: 'П', at: [3, 47], a: 18, b: 15 },
-    { name: 'Довгий правий', dir: 'П', at: [-2.8, 24.2], a: 10, b: 9 },
-    { name: 'Заїзд під міст', dir: 'Л', at: [10.4, 19.4], a: 6, b: 7 },
+    { name: 'Довгий правий', dir: 'П', at: [-2.8, 24.2], a: 10, b: 0 },
+    { name: 'Заїзд під міст', dir: 'Л', chic: true, at: [10.4, 19.4], a: 17, b: 8 },
     { name: 'Тунельний розворот', dir: 'Л', at: [7.5, -16.5], a: 11, b: 10 },
     { name: 'Нижній розворот', dir: 'П', at: [-1.5, 12], a: 11, b: 11 },
     { name: 'Хайпін: вхід', dir: 'П', at: [-4.7, -22.7], a: 6, b: 4 },
     { name: 'Хайпін: ніс', dir: 'Л', at: [3, -28.5], a: 5.5, b: 5.5 },
     { name: 'Хайпін: вихід на фініш', dir: 'П', at: [-4.7, -34.3], a: 4, b: 7 }
   ].map((c, i) => { const lo = [0, 0, 0, 0, .35, .35, .4, .45, .55, .6, .6, .6][i]; const m = near(c.at[0], c.at[1], Math.floor(lo * N), i < 4 ? Math.floor(N * .4) : N); return { ...c, id: i + 1, s: m * DS, s0: m * DS - c.a, s1: m * DS + c.b }; });
-  T.corners.push({ name: 'Шикана на мосту', dir: 'П', chic: true, s: 130, s0: 106, s1: 151 }, { name: 'Шикана під мостом', dir: 'П', chic: true, s: 252, s0: 245.5, s1: 260 });
+  T.corners.push({ name: 'Шикана на мосту', dir: 'П', chic: true, s: 130, s0: 106, s1: 151 });
   T.corners.sort((a, b) => a.s - b.s).forEach((c, i) => { c.id = i + 1; });
   G.Track = T; if (typeof module !== 'undefined') module.exports = T;
 })(typeof window !== 'undefined' ? window : globalThis);

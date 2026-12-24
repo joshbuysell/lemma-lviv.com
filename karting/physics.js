@@ -1,8 +1,9 @@
 /* Фізика прокатного карта Sodi SR4 (GX270). Паспортне: 148 кг, 1914×1332 мм.
-   База 1.05 м, розподіл ваги, потужність на колесах і зчеплення — оцінки. */
+   База 1.05 м, розподіл ваги, потужність на колесах — оцінка.
+   Зчеплення (mu) підібрано так, щоб ідеальне коло збігалося з найкращим реальним часом 29,682 с. */
 (function (G) {
   const T = G.Track || require('./track.js'), g = 9.81;
-  const P = { kart: 148, driver: 75, L: 1.05, a: 0.61, b: 0.44, h: 0.27, power: 5200, fmax: 620, vmax: 16.7, roll: 0.022, cda: 0.45, mu: 0.95, half: 0.66, len: 1.9 };
+  const P = { kart: 148, driver: 75, L: 1.05, a: 0.61, b: 0.44, h: 0.27, power: 5600, fmax: 700, vmax: 16.7, roll: 0.022, cda: 0.45, mu: 1.85, half: 0.66, len: 1.9 };
   const mass = p => p.kart + p.driver;
   const drive = (p, v) => Math.min(p.fmax, p.power / Math.max(v, 1)) * Math.max(0, Math.min(1, (p.vmax + 0.3 - v) / 1.2));
   const resist = (p, v) => p.roll * mass(p) * g + p.cda * v * v;

@@ -12,8 +12,7 @@
     'Три блоки шин: ліворуч, праворуч, ліворуч. Не обʼїжджайте кожен окремо, а ведіть одну плавну хвилю. Дивіться на наступний блок, а не на той, що поруч.',
     'Перед ним спуск, тому карт гальмує гірше. Гальмуйте раніше, на прямих колесах, і тримайтеся внутрішнього краю до кінця дуги.',
     'Широкий швидкий правий. Кермо тримайте рівно, без підрулювань: кожен зайвий рух тут гальмує карт.',
-    'Відразу після правого. Перекладіть карт плавно, зачепіть внутрішній край ліворуч і одразу готуйтеся до шикани: перший блок шин стоїть ліворуч.',
-    'Різка звʼязка: спершу шини ліворуч, одразу за ними праворуч. Скиньте швидкість ще до першого блоку, пройдіть його впритул справа й перекладайте кермо раніше, ніж здається.',
+    'Звʼязка перед самим мостом: шини ліворуч, одразу за ними праворуч, а далі лівий поворот під міст. Скиньте швидкість до першого блоку, обʼїдьте його впритул справа й відразу перекладайте кермо ліворуч.',
     'Розворот наприкінці тунелю. Заходьте з правого краю, гальмуйте до повороту керма, апекс беріть біля середини дуги або трохи пізніше.',
     'Дзеркальний до попереднього: заходьте з лівого краю. Вихід важливіший за вхід, бо далі довга пряма до хайпіна.',
     'Перша частина зв’язки «право — ліво — право». Зріжте праворуч ближче до шин і не розганяйтесь: одразу потрібне ліве кермо.',
@@ -21,8 +20,8 @@
     'Рано відкривайте газ: від цього виходу залежить уся фінішна пряма і початок наступного кола.'
   ];
   let P, id, zones, opt = {};
-  try { opt = JSON.parse(localStorage.apexSim || '{}'); } catch (e) { }
-  for (const k of ['oMu', 'oKg']) if (opt[k]) $(k).value = opt[k]; for (const k of ['oLine', 'oGhost', 'oAbs', 'oSnd']) if (k in opt) $(k).checked = opt[k];
+  try { opt = JSON.parse(localStorage.apexSim2 || '{}'); } catch (e) { }
+  for (const k of ['oMu', 'oKg']) if (opt[k]) $(k).value = opt[k]; if ($('oMu').selectedIndex < 0) $('oMu').selectedIndex = 1; for (const k of ['oLine', 'oGhost', 'oAbs', 'oSnd']) if (k in opt) $(k).checked = opt[k];
   let lineMesh;
   function setup() {
     const kg = clamp(+$('oKg').value || 75, 35, 140); $('oKg').value = kg; P = { ...F.P, mu: +$('oMu').value, driver: kg };
@@ -34,7 +33,7 @@
       if (b !== null && T.corners.some(o => o.id === c.id - 1 && b < o.s && c.s0 - o.s1 < 12)) b = null;
       return { ...c, sd, vin: id.v[ix(c.s0)], vmin: mv, vout: id.v[ix(c.s1)], ap, an, brake: b, dt: (id.t[ix(c.s1)] - id.t[ix(c.s0)] + id.time) % id.time }; });
     lineMesh = W.setLine(id); lineMesh.visible = $('oLine').checked; $('ideal').textContent = f2(id.time);
-    opt = { oMu: $('oMu').value, oKg: kg }; for (const k of ['oLine', 'oGhost', 'oAbs', 'oSnd']) opt[k] = $(k).checked; try { localStorage.apexSim = JSON.stringify(opt); } catch (e) { }
+    opt = { oMu: $('oMu').value, oKg: kg }; for (const k of ['oLine', 'oGhost', 'oAbs', 'oSnd']) opt[k] = $(k).checked; try { localStorage.apexSim2 = JSON.stringify(opt); } catch (e) { }
     const key = P.mu + '|' + kg; if (key !== bestKey) { best = null; bestKey = key; lastTr = null; $('best').textContent = $('last').textContent = '—'; }
   }
   let bestKey, best = null, lastTr = null;
