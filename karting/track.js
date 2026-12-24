@@ -60,15 +60,18 @@
   };
   T.slope = i => (y[mod(i + 1)] - y[mod(i - 1)]) / (2 * DS);
   /* ШИКАНИ з шин (зі слів пілота, грудень 2026). s — метри від старту, side: −1 ліворуч, 1 праворуч,
-     w — на скільки метрів шини виступають від краю. Після зміни: node tools/optimize.js */
+     w — на скільки метрів шини виступають від краю, l — довжина косого ряду (на відео з карта шини на мосту стоять навскоси). Після зміни: node tools/optimize.js */
   T.blocks = [
-    { s: 115, side: -1, w: 3.6 }, { s: 130, side: 1, w: 3.6 }, { s: 145, side: -1, w: 3.6 },   // міст
+    { s: 115, side: -1, w: 3.6, l: 5 }, { s: 130, side: 1, w: 3.6, l: 5 }, { s: 145, side: -1, w: 3.6, l: 5 },   // міст
     { s: 228, side: -1, w: 4.6 }, { s: 234.5, side: 1, w: 4.6 }                            // ПЕРЕД заїздом під міст (міст починається на s ≈ 237)
   ];
   T.stackR = 0.31; T.stacks = [];
-  for (const b of T.blocks) { const i = mod(Math.round(b.s / DS)), e = b.side < 0 ? wl[i] : wr[i]; b.i = i; b.edge = b.side * (e - b.w); for (let o = e - b.w + T.stackR; o < e + 0.1; o += 0.62) { const n = b.side * o; T.stacks.push({ s: b.s, n, i, x: x[i] - Math.sin(psi[i]) * n, z: z[i] + Math.cos(psi[i]) * n, y: y[i] }); } }
+  for (const b of T.blocks) {
+    const i = mod(Math.round(b.s / DS)), e = b.side < 0 ? wl[i] : wr[i], len = b.l || 0, m = Math.ceil(Math.hypot(b.w, len) / 0.62); b.i = i; b.edge = b.side * (e - b.w);
+    for (let q = 0; q <= m; q++) { const n = b.side * (e - b.w + T.stackR + b.w * q / m), ss = b.s - len * q / m, p = T.at(ss, n); T.stacks.push({ s: ss, n, i: mod(Math.round(ss / DS)), x: p.x, z: p.z, y: p.y, c: b.l ? 1 + q % 2 : 0 }); }
+  }
   // межі для центру карта з урахуванням шикан (half — пів-ширина із запасом)
-  T.limits = half => { const lo = new Float64Array(N), hi = new Float64Array(N); for (let i = 0; i < N; i++) { lo[i] = half - wl[i]; hi[i] = wr[i] - half; for (const b of T.blocks) { const d = Math.abs(i * DS - b.s); if (d > 2.4) continue; const e = Math.max(0, d - 1) * 1.1; if (b.side < 0) lo[i] = Math.max(lo[i], b.edge + half - e); else hi[i] = Math.min(hi[i], b.edge - half + e); } } return [lo, hi]; };
+  T.limits = half => { const lo = new Float64Array(N), hi = new Float64Array(N); for (let i = 0; i < N; i++) { lo[i] = half - wl[i]; hi[i] = wr[i] - half; for (const b of T.blocks) { const f = i * DS - b.s, l = b.l || 0, d = Math.abs(f); if (d > 2.4 && !(f < 0 && f > -l)) continue; const e = Math.min(d > 2.4 ? 99 : Math.max(0, d - 1) * 1.1, l && f < 0 ? Math.max(0, -f - 1) * b.w / l : 99); if (b.side < 0) lo[i] = Math.max(lo[i], b.edge + half - e); else hi[i] = Math.min(hi[i], b.edge - half + e); } } return [lo, hi]; };
   // повороти: ax,az — середина в одиницях схеми
   T.corners = [
     { name: 'Верхній розворот', dir: 'П', at: [3, -67], a: 13, b: 13 },

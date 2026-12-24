@@ -45,7 +45,7 @@
     kart = new F.Kart(P); tr = newTrace(); total = 0; lapT = 0; drillWait = 0; clean = true;
     if (m === 'show') { showT = id.time - 2.5; slow = 1; $('bSlow').textContent = 'Швидкість 1×'; }
     else if (drill) { const s = drillStart(); kart.reset(s, IdealLine[ix(s)], id.v[ix(s)] * .97); lapOn = false; }
-    else { kart.reset(2, 0, 0); lapOn = false; }   // прогрівальне коло: відлік іде з першого перетину фінішу
+    else { kart.reset(46, -2, 0); lapOn = false; }   // виїзд із боксу після верхнього розвороту (видно на відео з карта); відлік іде з першого перетину фінішу
     camInit = true; keys.clear(); if ($('oSnd').checked) sound(); document.activeElement && document.activeElement.blur();
   }
   const drillStart = () => { const z = zones[drill.id - 1]; return (Math.min(z.brake === null ? z.s0 : z.brake, z.s0) - 16 + T.LEN) % T.LEN; };
