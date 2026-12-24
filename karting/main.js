@@ -3,7 +3,7 @@
   const $ = q => document.getElementById(q), T = Track, N = T.N, F = Phys, clamp = (v, a, b) => Math.max(a, Math.min(b, v)), ix = s => T.mod(Math.round(s / T.DS)), kmh = v => Math.round(v * 3.6), f1 = v => v.toFixed(1).replace('.', ','), f2 = v => v.toFixed(2).replace('.', ',');
   let THREE; try { THREE = await import('https://cdn.jsdelivr.net/npm/three@0.158.0/build/three.module.js'); } catch (e) { $('err').hidden = false; $('err').textContent = 'Не вдалося завантажити 3D-бібліотеку. Перевірте інтернет і оновіть сторінку.'; return; }
   let W; try { W = buildScene(THREE, $('gl')); } catch (e) { console.error(e); $('err').hidden = false; $('err').textContent = 'Браузер не зміг запустити 3D (WebGL). Увімкніть апаратне прискорення.'; return; }
-  const me = W.kart(0x2b62c9), gh = W.kart(0xff5a36, true);
+  const me = W.kart(0xf0441c), gh = W.kart(0x37a8ff, true);
   const TIPS = [
     'Заходьте від лівої стіни. Тут полотно ширше, ніж здається: скиньте швидкість ще до повороту, притисніться до носа й одразу розкривайте кермо, бо далі короткий розгін.',
     'Не женіться за швидкістю. Поворот лише готує до «язика»: важливо вийти з нього так, щоб лишилося місце для лівого розвороту.',
@@ -124,10 +124,10 @@
   let camInit = true; const cp = W.up(0, 0, 0), cl = W.up(0, 0, 0);
   function camera(x, y, z, psi, v, dt) {
     const c = Math.cos(psi), s = Math.sin(psi); me.dr.visible = camMode !== 1 ; let p, l, fov = 66;
-    if (camMode === 1) { p = W.up(x - c * .62, y + 1.08, z - s * .62); l = W.up(x + c * 4, y + .1, z + s * 4); fov = 82; }
+    if (camMode === 1) { p = W.up(x - c * .36, y + .97, z - s * .36); l = W.up(x + c * 4, y + .28, z + s * 4); fov = 80; }
     else if (camMode === 2) { p = W.up(x - c * 1, y + 26, z - s * 1); l = W.up(x + c * 4, y, z + s * 4); fov = 50; }
-    else { p = W.up(x - c * 3.5, y + 1.65, z - s * 3.5); l = W.up(x + c * 4, y + .4, z + s * 4); fov = 66 + v * .6; }
-    W.S.fog.far = camMode === 2 ? 400 : 150; W.S.fog.near = camMode === 2 ? 200 : 45; W.cam.near = camMode === 2 ? 20 : .08;
+    else { p = W.up(x - c * 3.1, y + 1.5, z - s * 3.1); l = W.up(x + c * 4, y + .45, z + s * 4); fov = 66 + v * .6; }
+    W.top(camMode === 2); W.S.fog.far = camMode === 2 ? 400 : 150; W.S.fog.near = camMode === 2 ? 200 : 45; W.cam.near = camMode === 2 ? 20 : .08;
     const k = camInit || camMode === 1 ? 1 : 1 - Math.exp(-dt * (camMode === 2 ? 6 : 9)); cp.lerp(p, k); cl.lerp(l, camInit || camMode === 1 ? 1 : 1 - Math.exp(-dt * 14)); camInit = false; W.cam.position.copy(cp); W.cam.lookAt(cl); if (Math.abs(W.cam.fov - fov) > .3 || camMode === 2) { W.cam.fov = fov; } W.cam.updateProjectionMatrix();
   }
   const pose = t => { t = ((t % id.time) + id.time) % id.time; let a = 0, b = N; while (b - a > 1) { const m = (a + b) >> 1; id.t[m] <= t ? a = m : b = m; } const j = (a + 1) % N, f = (t - id.t[a]) / (id.t[a + 1] - id.t[a]), p = T.mod(a - 2), q = T.mod(a + 3); const h0 = Math.atan2(id.Z[T.mod(p + 4)] - id.Z[p], id.X[T.mod(p + 4)] - id.X[p]), h1 = Math.atan2(id.Z[q] - id.Z[T.mod(q - 4)], id.X[q] - id.X[T.mod(q - 4)]); return { i: a, s: (a + f) * T.DS, x: id.X[a] + (id.X[j] - id.X[a]) * f, z: id.Z[a] + (id.Z[j] - id.Z[a]) * f, y: T.y[a] + (T.y[j] - T.y[a]) * f, psi: h0 + T.wrap(h1 - h0) * f, v: id.v[a], k: id.kap[a], act: id.act[a] }; };
@@ -136,19 +136,24 @@
   const mapper = (w, h, pad) => { const k = Math.min((w - 2 * pad) / (bb.x1 - bb.x0), (h - 2 * pad) / (bb.z1 - bb.z0)), ox = (w - k * (bb.x1 - bb.x0)) / 2, oy = (h - k * (bb.z1 - bb.z0)) / 2; const m = (x, z) => [ox + (x - bb.x0) * k, oy + (z - bb.z0) * k]; m.k = k; return m; };
   function road(g, m, order) { g.lineCap = 'butt'; for (const pass of order || [0, 1]) for (const e of [1, 0]) { g.strokeStyle = e ? '#59606f' : pass ? '#4b4235' : '#30343f'; for (let i = 0; i < N; i++) { const hi = T.y[i] > .6 ? 1 : 0; if (hi !== pass) continue; const j = T.mod(i + 1), of = (T.wr[i] - T.wl[i]) / 2, sx = -Math.sin(T.psi[i]) * of, sz = Math.cos(T.psi[i]) * of; const dx = (T.x[j] - T.x[i]) * .4, dz = (T.z[j] - T.z[i]) * .4; g.lineWidth = (T.wl[i] + T.wr[i] + (e ? .7 : 0)) * m.k; g.beginPath(); g.moveTo(...m(T.x[i] + sx - dx, T.z[i] + sz - dz)); g.lineTo(...m(T.x[j] + sx + dx, T.z[j] + sz + dz)); g.stroke(); } } }
   const mini = $('mini'), mg = mini.getContext('2d'), mm = mapper(180, 600, 8), mb = document.createElement('canvas'); mb.width = 180; mb.height = 600; road(mb.getContext('2d'), mm);
-  function drawMini(p, g) { mg.clearRect(0, 0, 180, 600); mg.drawImage(mb, 0, 0); const dot = (q, c, r) => { const [x, y] = mm(q.x, q.z); mg.fillStyle = c; mg.strokeStyle = '#14161c'; mg.lineWidth = 3; mg.beginPath(); mg.arc(x, y, r, 0, 7); mg.fill(); mg.stroke(); }; if (g) dot(g, '#ff6a45', 7); dot(p, '#fff', 9); }
+  function drawMini(p, g) { mg.clearRect(0, 0, 180, 600); mg.drawImage(mb, 0, 0); const dot = (q, c, r) => { const [x, y] = mm(q.x, q.z); mg.fillStyle = c; mg.strokeStyle = '#14161c'; mg.lineWidth = 3; mg.beginPath(); mg.arc(x, y, r, 0, 7); mg.fill(); mg.stroke(); }; if (g) dot(g, '#37a8ff', 7); dot(p, '#fff', 9); }
   /* ── звук ── */
   let ac, osc, gain, lp; function sound() { try { if (!ac) { ac = new (window.AudioContext || webkitAudioContext)(); osc = ac.createOscillator(); osc.type = 'sawtooth'; const o2 = ac.createOscillator(); o2.type = 'square'; lp = ac.createBiquadFilter(); lp.type = 'lowpass'; lp.frequency.value = 500; gain = ac.createGain(); gain.gain.value = 0; osc.connect(lp); o2.connect(lp); lp.connect(gain); gain.connect(ac.destination); osc.start(); o2.start(); osc.o2 = o2; } ac.resume(); } catch (e) { } }
   function engine(v, th) { if (!ac) return; const f = 28 + v * 4.6 + th * 4; osc.frequency.setTargetAtTime(f, ac.currentTime, .05); osc.o2.frequency.setTargetAtTime(f / 2, ac.currentTime, .05); lp.frequency.setTargetAtTime(260 + v * 40 + th * 400, ac.currentTime, .05); gain.gain.setTargetAtTime($('oSnd').checked ? .035 + th * .04 : 0, ac.currentTime, .06); }
   function hush() { if (ac) gain.gain.setTargetAtTime(0, ac.currentTime, .05); }
   let lastTh = 0; function thump(v) { if (!ac || !$('oSnd').checked || ac.currentTime - lastTh < .2) return; lastTh = ac.currentTime; const o = ac.createOscillator(), g = ac.createGain(); o.frequency.setValueAtTime(110, ac.currentTime); o.frequency.exponentialRampToValueAtTime(35, ac.currentTime + .15); g.gain.setValueAtTime(Math.min(.4, v * .08), ac.currentTime); g.gain.exponentialRampToValueAtTime(.001, ac.currentTime + .2); o.connect(g); g.connect(ac.destination); o.start(); o.stop(ac.currentTime + .22); }
   /* ── головний цикл ── */
-  let menuT = 0;
+  let menuT = 0, fSum = 0, fN = 0;
+  // якщо телефон не встигає, зменшуємо роздільність, а потім вимикаємо тіні
+  function tune(ms) {
+    if (document.hidden || mode === 'map' || !(ms > 0 && ms < 250)) return; fSum += ms; if (++fN < 90) return; const avg = fSum / fN; fSum = fN = 0; if (avg < 24) return;
+    const r = W.R.getPixelRatio(); if (r > .8) { W.R.setPixelRatio(Math.max(.75, r * .8)); W.resize(); } else if (W.R.shadowMap.autoUpdate) W.noShadows();
+  }
   function frame(now) {
-    raf = requestAnimationFrame(frame); const dt = Math.min(.05, (now - prev) / 1000 || 0); prev = now; tick(dt); if (mode !== 'map') W.R.render(W.S, W.cam);
+    raf = requestAnimationFrame(frame); const raw = now - prev, dt = Math.min(.05, raw / 1000 || 0); prev = now; tune(raw); tick(dt); if (mode !== 'map') W.R.render(W.S, W.cam);
   }
   function tick(dt) {
-    if (mode === 'map') return; if (mode === 'menu') { menuT += dt; const p = pose(menuT * .8 + 8); me.set(p.x, p.y, p.z, p.psi, Math.atan(p.k * 1.05), T.slope(p.i), p.v, dt); gh.G.visible = false; me.dr.visible = true; const a = menuT * .1; W.cam.position.set(p.x - Math.cos(p.psi + .5) * 5, p.y + 2, p.z - Math.sin(p.psi + .5) * 5); W.cam.near = .08; W.cam.fov = 66; W.cam.updateProjectionMatrix(); const r = W.up(-Math.sin(p.psi + .5), 0, Math.cos(p.psi + .5)); W.cam.lookAt(p.x - r.x * (innerWidth > 900 ? 2 : 0), p.y + .8, p.z - r.z * (innerWidth > 900 ? 2 : 0)); camInit = true; return; }
+    if (mode === 'map') return; if (mode === 'menu') { W.top(false); W.S.fog.near = 45; W.S.fog.far = 150; menuT += dt; const p = pose(menuT * .8 + 8); me.set(p.x, p.y, p.z, p.psi, Math.atan(p.k * 1.05), T.slope(p.i), p.v, dt); gh.G.visible = false; me.dr.visible = true; const a = p.psi + .5 + menuT * .22, e = innerWidth > 900 ? 1.1 : 0; W.cam.position.set(p.x - Math.cos(a) * 3.7, p.y + 1.35, p.z - Math.sin(a) * 3.7); W.cam.near = .08; W.cam.fov = 60; W.cam.updateProjectionMatrix(); W.cam.lookAt(p.x + Math.sin(a) * e, p.y + .55, p.z - Math.cos(a) * e); camInit = true; return; }
     if (vT > 0 && (vT -= dt) <= 0) $('verdict').classList.remove('on');
     let p, th, br;
     if (mode === 'show') {
