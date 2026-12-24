@@ -1,9 +1,10 @@
 /* Фізика прокатного карта Sodi SR4 (GX270). Паспортне: 148 кг, 1914×1332 мм.
    База 1.05 м, розподіл ваги, потужність на колесах — оцінка.
-   Зчеплення (mu) підібрано так, щоб ідеальне коло збігалося з найкращим реальним часом 29,682 с. */
+   Зчеплення (mu) підібрано так, щоб ідеальне коло збігалося з найкращим реальним часом 29,682 с.
+   Це підгінне число, а не виміряне: на вузькій трасі воно виходить більшим за справжнє зчеплення шин. */
 (function (G) {
   const T = G.Track || require('./track.js'), g = 9.81;
-  const P = { kart: 148, driver: 75, L: 1.05, a: 0.61, b: 0.44, h: 0.27, power: 5600, fmax: 700, vmax: 16.7, roll: 0.022, cda: 0.45, mu: 1.85, half: 0.66, len: 1.9 };
+  const P = { kart: 148, driver: 75, L: 1.05, a: 0.61, b: 0.44, h: 0.27, power: 5600, fmax: 700, vmax: 16.7, roll: 0.022, cda: 0.45, mu: 2.33, half: 0.66, len: 1.9 };
   const mass = p => p.kart + p.driver;
   const drive = (p, v) => Math.min(p.fmax, p.power / Math.max(v, 1)) * Math.max(0, Math.min(1, (p.vmax + 0.3 - v) / 1.2));
   const resist = (p, v) => p.roll * mass(p) * g + p.cda * v * v;
@@ -78,9 +79,9 @@
   }
   /* Автопілот: їде тією самою фізикою за ідеальною лінією (для перевірки й показу) */
   function pilot(k, id, margin) {
-    const N = T.N, sp = Math.hypot(k.vx, k.vy), la = 1.3 + sp * 0.2, j = T.mod(Math.round((k.s + la) / T.DS)), dx = id.X[j] - k.x, dz = id.Z[j] - k.z;
+    const N = T.N, sp = Math.hypot(k.vx, k.vy), la = 0.8 + sp * 0.18, j = T.mod(Math.round((k.s + la) / T.DS)), dx = id.X[j] - k.x, dz = id.Z[j] - k.z;
     const al = T.wrap(Math.atan2(dz, dx) - k.psi), kk = 2 * Math.sin(al) / Math.hypot(dx, dz);
-    let st = Math.atan(kk * k.p.L) + 0.012 * kk * sp * sp * 1.1 - 0.25 * Math.max(-0.4, Math.min(0.4, k.slip + k.p.b * kk * 0)) * (Math.abs(k.slip) > 0.16 ? 1 : 0);
+    let st = Math.atan(kk * k.p.L) + 0.012 * kk * sp * sp * 0.9 - 0.25 * Math.max(-0.4, Math.min(0.4, k.slip + k.p.b * kk * 0)) * (Math.abs(k.slip) > 0.16 ? 1 : 0);
     const f = T.mod(Math.round((k.s + sp * 0.06) / T.DS)), tv = id.v[f] * margin, e = tv - sp;
     return { steer: Math.max(-1, Math.min(1, st / 0.62)), throttle: e > -0.05 ? Math.min(1, 0.35 + e * 2.5) : 0, brake: e < -0.35 ? Math.min(1, -e * 0.9) : 0, abs: true };
   }

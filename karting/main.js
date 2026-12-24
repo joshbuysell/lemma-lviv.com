@@ -45,7 +45,7 @@
     kart = new F.Kart(P); tr = newTrace(); total = 0; lapT = 0; drillWait = 0; clean = true;
     if (m === 'show') { showT = id.time - 2.5; slow = 1; $('bSlow').textContent = 'Швидкість 1×'; }
     else if (drill) { const s = drillStart(); kart.reset(s, IdealLine[ix(s)], id.v[ix(s)] * .97); lapOn = false; }
-    else { kart.reset(46, -2, 0); lapOn = false; }   // виїзд із боксу після верхнього розвороту (видно на відео з карта); відлік іде з першого перетину фінішу
+    else { kart.reset(46, -.9, 0); lapOn = false; }   // виїзд із боксу після верхнього розвороту (видно на відео з карта); відлік іде з першого перетину фінішу
     camInit = true; keys.clear(); if ($('oSnd').checked) sound(); document.activeElement && document.activeElement.blur();
   }
   const drillStart = () => { const z = zones[drill.id - 1]; return (Math.min(z.brake === null ? z.s0 : z.brake, z.s0) - 16 + T.LEN) % T.LEN; };
@@ -110,7 +110,7 @@
   const H = 1 / 240; let u = { steer: 0, throttle: 0, brake: 0 }, fast = null;
   function sim(dt) {
     acc += dt; while (acc >= H) {
-      acc -= H; const s0 = kart.s, i0 = kart.i; u = auto ? F.pilot(kart, id, .95) : input(H); if (drillWait > 0) u = { steer: 0, throttle: 0, brake: .5, abs: true };
+      acc -= H; const s0 = kart.s, i0 = kart.i; u = auto ? F.pilot(kart, id, .93) : input(H); if (drillWait > 0) u = { steer: 0, throttle: 0, brake: .5, abs: true };
       kart.step(u, H); total += H; if (lapOn) lapT += H; if (kart.hit > .4) { thump(kart.hit); tr.hitAcc = Math.max(tr.hitAcc || 0, kart.hit); }
       if (kart.i !== i0) { let n = T.mod(kart.i - i0); if (n > N / 2) n = 0; const h = tr.hitAcc; for (let q = 1; q <= n; q++) { const sv = kart.i; kart.i = T.mod(i0 + q); tr.hitAcc = h; record(kart, u); kart.i = sv; } }
       const d = kart.s - s0; if (drillWait <= 0 && Math.abs(d) < 50) for (const z of zones) if (s0 < z.s1 && kart.s >= z.s1 && (!drill || z.id === drill.id)) { const r = judge(z); if (r) { verdict(z, r); if (drill) { drillWait = 3; vT = 9; } } }

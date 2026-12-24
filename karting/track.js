@@ -31,7 +31,8 @@
   for (let k = 0; k < 60; k++) R = R.map((p, i) => { const a = R[(i + N - 1) % N], b = R[(i + 1) % N]; return [(a[0] + 2 * p[0] + b[0]) / 4, (a[1] + 2 * p[1] + b[1]) / 4]; });
   const rs = resample(R, N), K = LEN / rs.L;
   const x = new Float64Array(N), z = new Float64Array(N), y = new Float64Array(N), psi = new Float64Array(N), k = new Float64Array(N), wl = new Float64Array(N), wr = new Float64Array(N);
-  const HW = 3.5; // оцінка: ширина 7 м
+  // пів-ширина, зі слів пілота: на мосту два карти не розминуться, під мостом щонайбільше двоє, решта теж вузька
+  const HW = 1.9, BW = 1.6, TW = 2, OLD = 3.5;
   rs.out.forEach((p, i) => { x[i] = p[0] * K; z[i] = p[1] * K; });
   const mod = i => ((i % N) + N) % N;
   const wrap = a => Math.atan2(Math.sin(a), Math.cos(a));
@@ -42,14 +43,16 @@
   const up0 = near(12, -37, 0, N / 2), up1 = near(12, -20, 0, N / 2), dn0 = near(12, 24.5, 0, N / 2), dn1 = near(12, 38, 0, N / 2);
   for (let i = up0; i <= dn1; i++) y[i] = DECK * (i < up1 ? smooth((i - up0) / (up1 - up0)) : i > dn0 ? 1 - smooth((i - dn0) / (dn1 - dn0)) : 1);
   for (let i = 0; i < N; i++) {
-    wl[i] = wr[i] = HW;
+    const out = i < up0 ? up0 - i : i > dn1 ? i - dn1 : 0, e = Math.max(0, 1 - out * DS / 5); // звуження до мосту за 5 м
+    wl[i] = wr[i] = HW + (BW - HW) * e * e * (3 - 2 * e);
     if (z[i] / K <= -53.43) { // верхній розворот розширено назовні до «стадіону»
       const nx = Math.sin(psi[i]), nz = -Math.cos(psi[i]);
-      let w = HW; while (w < 12) { const px = x[i] / K + nx * w / K, pz = z[i] / K + nz * w / K; if (Math.hypot(px - 3, pz - Math.max(pz, -58)) >= 11.5) break; w += 0.05; }
-      wl[i] = w;
+      let w = OLD; while (w < 12) { const px = x[i] / K + nx * w / K, pz = z[i] / K + nz * w / K; if (Math.hypot(px - 3, pz - Math.max(pz, -58)) >= 11.5) break; w += 0.05; }
+      wl[i] = HW + (w - OLD) * 0.4;
     }
   }
-  const T = { N, DS, LEN, K, HW, DECK, x, y, z, psi, k, wl, wr, mod, wrap, near, up0, up1, dn0, dn1 };
+  { const a = near(12, 19, N / 2), b = near(12, -9, N / 2); for (let i = a; i <= b; i++) { const e = Math.min(1, Math.min(i - a, b - i) * DS / 4); wl[i] = wr[i] = HW + (TW - HW) * e; } }
+  const T = { N, DS, LEN, K, HW, BW, TW, DECK, x, y, z, psi, k, wl, wr, mod, wrap, near, up0, up1, dn0, dn1 };
   T.at = (s, n) => { const f = ((s % LEN) + LEN) % LEN / DS, i = Math.floor(f) % N, j = (i + 1) % N, t = f - Math.floor(f); const p = psi[i] + wrap(psi[j] - psi[i]) * t; n = n || 0; return { x: x[i] + (x[j] - x[i]) * t - Math.sin(p) * n, z: z[i] + (z[j] - z[i]) * t + Math.cos(p) * n, y: y[i] + (y[j] - y[i]) * t, psi: p, i, t }; };
   // проєкція точки на осьову поблизу попереднього індексу (тому міст і тунель не плутаються)
   T.project = (X, Z, hint, span) => {
@@ -62,8 +65,8 @@
   /* ШИКАНИ з шин (зі слів пілота, грудень 2026). s — метри від старту, side: −1 ліворуч, 1 праворуч,
      w — на скільки метрів шини виступають від краю, l — довжина косого ряду (на відео з карта шини на мосту стоять навскоси). Після зміни: node tools/optimize.js */
   T.blocks = [
-    { s: 115, side: -1, w: 3.6, l: 5 }, { s: 130, side: 1, w: 3.6, l: 5 }, { s: 145, side: -1, w: 3.6, l: 5 },   // міст
-    { s: 228, side: -1, w: 4.6 }, { s: 234.5, side: 1, w: 4.6 }                            // ПЕРЕД заїздом під міст (міст починається на s ≈ 237)
+    { s: 115, side: -1, w: 1.2, l: 3 }, { s: 130, side: 1, w: 1.2, l: 3 }, { s: 145, side: -1, w: 1.2, l: 3 },   // міст
+    { s: 229.5, side: -1, w: 2.1 }, { s: 234.5, side: 1, w: 2.1 }                            // ПЕРЕД заїздом під міст (міст починається на s ≈ 237)
   ];
   T.stackR = 0.31; T.stacks = [];
   for (const b of T.blocks) {
