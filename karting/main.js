@@ -46,7 +46,7 @@
     kart = new F.Kart(P); tr = newTrace(); total = 0; lapT = 0; drillWait = 0; clean = true;
     if (m === 'show') { showT = id.time - 2.5; slow = 1; $('bSlow').textContent = 'Швидкість 1×'; }
     else if (drill) { const s = drillStart(); kart.reset(s, IdealLine[ix(s)], id.v[ix(s)] * .97); lapOn = false; }
-    else { kart.reset(T.LEN - 14, 0, 0); lapOn = false; }
+    else { kart.reset(2, 0, 0); lapOn = false; }   // прогрівальне коло: відлік іде з першого перетину фінішу
     camInit = true; keys.clear(); if ($('oSnd').checked) sound(); document.activeElement && document.activeElement.blur();
   }
   const drillStart = () => { const z = zones[drill.id - 1]; return (Math.min(z.brake === null ? z.s0 : z.brake, z.s0) - 16 + T.LEN) % T.LEN; };
@@ -167,7 +167,7 @@
     } else {
       sim(dt); p = kart; th = u.throttle; br = u.brake; me.set(p.x, p.y, p.z, p.psi, p.steer, T.slope(p.i) * Math.cos(T.wrap(p.psi - T.psi[p.i])), p.vx, dt); camera(p.x, p.y, p.z, p.psi, p.vx, dt);
       let g = null; if (lapOn && $('oGhost').checked && !drill) { g = pose(Math.min(lapT, id.time * 3)); gh.G.visible = Math.hypot(g.x - p.x, g.z - p.z) > 1.6; gh.set(g.x, g.y, g.z, g.psi, Math.atan(g.k * 1.05), T.slope(g.i), g.v, dt); } else gh.G.visible = false; p.g = g;
-      if (!drill) { $('lap').textContent = f2(lapT); if (lapOn) { const d = lapT - id.t[p.i]; $('delta').textContent = (d >= 0 ? '+' : '−') + f2(Math.abs(d)) + ' до ідеалу'; $('delta').className = 'delta ' + (d > 0 ? 'p' : 'm'); } } else $('lap').textContent = drill.id + '. ' + drill.name;
+      if (!drill && !lapOn) { $('lap').textContent = 'Прогрів'; $('delta').className = 'delta'; $('delta').textContent = `Відлік через ${Math.max(0, Math.ceil((T.LEN - p.s) / 10) * 10)} м`; } else if (!drill) { $('lap').textContent = f2(lapT); if (lapOn) { const d = lapT - id.t[p.i]; $('delta').textContent = (d >= 0 ? '+' : '−') + f2(Math.abs(d)) + ' до ідеалу'; $('delta').className = 'delta ' + (d > 0 ? 'p' : 'm'); } } else $('lap').textContent = drill.id + '. ' + drill.name;
       if (drillWait <= 0) cue(p.s, p.vx); const rel = Math.cos(T.wrap(p.psi - T.psi[p.i])); if (rel < -.3 && p.vx > 1) { $('cue').className = 'cue brake'; $('cueCmd').textContent = 'Не в той бік'; $('cueTxt').textContent = 'R — повернути на трасу'; }
       stuck = p.vx < .5 && u.throttle > .3 ? stuck + dt : 0; if (stuck > 1.5) { stuck = 0; recover(); }
     }
