@@ -1,0 +1,37 @@
+<!DOCTYPE html>
+<html lang="uk"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
+<title>Симулятор траси APEX, Львів</title><meta name="robots" content="noindex">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Sofia+Sans+Extra+Condensed:wght@600;800&family=Sofia+Sans:wght@400;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css"></head><body>
+<canvas id="gl" aria-label="Траса, вигляд з карта"></canvas>
+<div id="hud" hidden>
+  <div class="times"><div class="lap" id="lap">0.00</div><div class="delta" id="delta"></div><dl><dt>Останнє</dt><dd id="last">—</dd><dt>Найкраще</dt><dd id="best">—</dd><dt>Ідеал</dt><dd id="ideal">—</dd></dl></div>
+  <div class="cue" id="cue"><b id="cueCmd"></b><span id="cueTxt"></span></div>
+  <div class="verdict" id="verdict" role="status"></div>
+  <canvas id="mini" width="180" height="600"></canvas>
+  <div class="speed"><div class="pedal b"><i id="pB"></i></div><div class="pedal g"><i id="pT"></i></div><div><span id="spd">0</span><small>км/год</small><em id="spdI"></em></div></div>
+  <div class="bar"><button id="bMenu">Меню</button><button id="bCam">Камера</button><button id="bReset">Повернути на трасу</button><button id="bSlow" hidden>Швидкість 1×</button></div>
+  <div class="touch"><div id="tSteer"><i></i></div><button id="tB">Гальмо</button><button id="tG">Газ</button></div>
+</div>
+<main id="menu"><div class="sheet">
+  <header><h1>Траса APEX, Львів</h1><p>400 метрів, міст і 12 поворотів. Подивіться ідеальне коло, потім проїдьте своє: після кожного повороту симулятор скаже, де ви втратили час.</p></header>
+  <nav><button class="go" id="mDrive">Їхати</button><button id="mShow">Показати ідеальне коло</button><button id="mMap">Розбір поворотів</button></nav>
+  <section class="set">
+    <label>Зчеплення<select id="oMu"><option value="0.8">Слизько, стара гума</option><option value="0.95" selected>Звичайне</option><option value="1.1">Нова гума</option></select></label>
+    <label>Вага пілота, кг<input id="oKg" type="number" min="35" max="140" value="75"></label>
+    <label class="c"><input id="oLine" type="checkbox" checked>Лінія на трасі</label>
+    <label class="c"><input id="oGhost" type="checkbox" checked>Суперник на ідеальному колі</label>
+    <label class="c"><input id="oAbs" type="checkbox" checked>Допомога з гальмами й заносом</label>
+    <label class="c"><input id="oSnd" type="checkbox" checked>Звук мотора</label>
+  </section>
+  <p class="keys"><b>↑</b> газ, <b>↓</b> гальмо, <b>← →</b> кермо, <b>C</b> камера, <b>R</b> на трасу, <b>Esc</b> меню. Геймпад теж працює.</p>
+  <p class="note">Неофіційний симулятор. Форма траси взята зі схеми на сайті арени та звірена з відео; висота мосту, зчеплення й потужність приблизні.</p>
+</div></main>
+<main id="map" hidden><div class="mapwrap">
+  <div class="left"><canvas id="big"></canvas><ul class="leg"><li class="r">гальмо</li><li class="y">накат</li><li class="gr">газ</li><li class="w">ваше останнє коло</li></ul></div>
+  <div class="right"><button id="mapBack">Назад</button><h2 id="cName"></h2><p id="cTip"></p><table id="cTab"></table><button class="go" id="cDrill">Тренувати цей поворот</button><canvas id="chart"></canvas><ol id="cList"></ol></div>
+</div></main>
+<div id="err" hidden></div>
+<script src="track.js"></script><script src="physics.js"></script><script src="line.js"></script><script src="scene.js"></script><script src="main.js"></script>
+</body></html>
