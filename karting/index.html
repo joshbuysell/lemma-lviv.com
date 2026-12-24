@@ -3,7 +3,7 @@
 <title>Симулятор траси APEX, Львів</title><meta name="robots" content="noindex">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Sofia+Sans+Extra+Condensed:wght@600;800&family=Sofia+Sans:wght@400;600;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="style.css?v=2"></head><body>
+<link rel="stylesheet" href="style.css?v=3"></head><body>
 <canvas id="gl" aria-label="Траса, вигляд з карта"></canvas>
 <div id="hud" hidden>
   <div class="times"><div class="lap" id="lap">0.00</div><div class="delta" id="delta"></div><dl><dt>Останнє</dt><dd id="last">—</dd><dt>Найкраще</dt><dd id="best">—</dd><dt>Ідеал</dt><dd id="ideal">—</dd></dl></div>
@@ -15,7 +15,7 @@
   <div class="touch"><div id="tSteer"><i></i></div><button id="tB">Гальмо</button><button id="tG">Газ</button></div>
 </div>
 <main id="menu"><div class="sheet">
-  <header><h1>Траса APEX, Львів</h1><p>400 метрів, міст і 12 поворотів. Подивіться ідеальне коло, потім проїдьте своє: після кожного повороту симулятор скаже, де ви втратили час.</p></header>
+  <header><h1>Траса APEX, Львів</h1><p>400 метрів, міст, 12 поворотів і дві шикани. Подивіться ідеальне коло, потім проїдьте своє: після кожного повороту симулятор скаже, де ви втратили час.</p></header>
   <nav><button class="go" id="mDrive">Їхати</button><button id="mShow">Показати ідеальне коло</button><button id="mMap">Розбір поворотів</button></nav>
   <section class="set">
     <label>Зчеплення<select id="oMu"><option value="0.8">Слизько, стара гума</option><option value="0.95" selected>Звичайне</option><option value="1.1">Нова гума</option></select></label>
@@ -33,5 +33,5 @@
   <div class="right"><button id="mapBack">Назад</button><h2 id="cName"></h2><p id="cTip"></p><table id="cTab"></table><button class="go" id="cDrill">Тренувати цей поворот</button><canvas id="chart"></canvas><ol id="cList"></ol></div>
 </div></main>
 <div id="err" hidden></div>
-<script src="track.js?v=2"></script><script src="physics.js?v=2"></script><script src="line.js?v=2"></script><script src="kart.js?v=2"></script><script src="scene.js?v=2"></script><script src="main.js?v=2"></script>
+<script src="track.js?v=3"></script><script src="physics.js?v=3"></script><script src="line.js?v=3"></script><script src="kart.js?v=3"></script><script src="scene.js?v=3"></script><script src="main.js?v=3"></script>
 </body></html>

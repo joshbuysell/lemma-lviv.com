@@ -54,14 +54,23 @@
       this.slip = aR; this.slipF = aF; this.thr = u.throttle; this.brk = u.brake;
       this.wall(); return this;
     }
+    // удар об стос шин шикани: карт — три кола вздовж корпусу
+    bump() {
+      this.hit = 0; const c = Math.cos(this.psi), s = Math.sin(this.psi), rr = T.stackR + 0.6;
+      for (const t of T.stacks) { if (Math.abs(t.s - this.s) > 4) continue; for (const o of [0.36, 0, -0.36]) {
+        const dx = this.x + c * o - t.x, dz = this.z + s * o - t.z, d = Math.hypot(dx, dz); if (d >= rr || d < 1e-6) continue; const nx = dx / d, nz = dz / d; this.x += nx * (rr - d); this.z += nz * (rr - d);
+        let VX = c * this.vx - s * this.vy, VZ = s * this.vx + c * this.vy; const vn = VX * nx + VZ * nz; if (vn >= 0) continue; this.hit = Math.max(this.hit, -vn); VX -= 1.2 * vn * nx; VZ -= 1.2 * vn * nz; const f = Math.max(0.6, 1 + 0.05 * vn); VX *= f; VZ *= f;
+        this.vx = Math.max(0, c * VX + s * VZ); this.vy = -s * VX + c * VZ; this.w += (c * o * nz - s * o * nx) * -vn * 0.8;
+      } }
+    }
     wall() {
-      const q = T.project(this.x, this.z, this.i); this.i = q.i; this.s = q.s; this.n = q.n; this.y = T.at(q.s).y;
-      const tp = T.psi[q.i], rel = T.wrap(this.psi - tp), ext = this.p.half + Math.abs(Math.sin(rel)) * 0.35, R = T.wr[q.i] - ext + 0.1, L = -(T.wl[q.i] - ext + 0.1); this.hit = 0;
+      this.bump(); const q = T.project(this.x, this.z, this.i); this.i = q.i; this.s = q.s; this.n = q.n; this.y = T.at(q.s).y;
+      const tp = T.psi[q.i], rel = T.wrap(this.psi - tp), ext = this.p.half + Math.abs(Math.sin(rel)) * 0.35, R = T.wr[q.i] - ext + 0.1, L = -(T.wl[q.i] - ext + 0.1);
       const lim = q.n > R ? R : q.n < L ? L : null; if (lim === null) return;
       const nx = -Math.sin(tp), nz = Math.cos(tp); this.x += nx * (lim - q.n); this.z += nz * (lim - q.n); this.n = lim;
       const c = Math.cos(this.psi), s = Math.sin(this.psi); let VX = c * this.vx - s * this.vy, VZ = s * this.vx + c * this.vy;
       const vn = VX * nx + VZ * nz; if (vn * Math.sign(q.n) > 0) {
-        this.hit = Math.abs(vn); VX -= 1.25 * vn * nx; VZ -= 1.25 * vn * nz; const f = Math.max(0.55, 1 - 0.09 * Math.abs(vn)) ; VX *= f; VZ *= f;
+        this.hit = Math.max(this.hit, Math.abs(vn)); VX -= 1.25 * vn * nx; VZ -= 1.25 * vn * nz; const f = Math.max(0.55, 1 - 0.09 * Math.abs(vn)) ; VX *= f; VZ *= f;
         this.vx = Math.max(0, c * VX + s * VZ); this.vy = -s * VX + c * VZ; this.w = this.w * 0.5 - Math.sign(q.n) * Math.min(1.5, Math.abs(vn) * 0.4) * (Math.cos(rel) > 0 ? 1 : -1);
       }
     }

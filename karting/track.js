@@ -59,6 +59,16 @@
     return { i: j, s: ((j * DS + Math.max(-DS, Math.min(DS, dx * c + dz * q))) + LEN) % LEN, n: -dx * q + dz * c };
   };
   T.slope = i => (y[mod(i + 1)] - y[mod(i - 1)]) / (2 * DS);
+  /* ШИКАНИ з шин (зі слів пілота, грудень 2026). s — метри від старту, side: −1 ліворуч, 1 праворуч,
+     w — на скільки метрів шини виступають від краю. Після зміни: node tools/optimize.js */
+  T.blocks = [
+    { s: 115, side: -1, w: 3 }, { s: 130, side: 1, w: 3 }, { s: 145, side: -1, w: 3 },   // міст
+    { s: 248.5, side: -1, w: 3.2 }, { s: 255.5, side: 1, w: 3.2 }                             // вхід під міст
+  ];
+  T.stackR = 0.31; T.stacks = [];
+  for (const b of T.blocks) { const i = mod(Math.round(b.s / DS)), e = b.side < 0 ? wl[i] : wr[i]; b.i = i; b.edge = b.side * (e - b.w); for (let o = e - b.w + T.stackR; o < e + 0.1; o += 0.62) { const n = b.side * o; T.stacks.push({ s: b.s, n, i, x: x[i] - Math.sin(psi[i]) * n, z: z[i] + Math.cos(psi[i]) * n, y: y[i] }); } }
+  // межі для центру карта з урахуванням шикан (half — пів-ширина із запасом)
+  T.limits = half => { const lo = new Float64Array(N), hi = new Float64Array(N); for (let i = 0; i < N; i++) { lo[i] = half - wl[i]; hi[i] = wr[i] - half; for (const b of T.blocks) { const d = Math.abs(i * DS - b.s); if (d > 2.4) continue; const e = Math.max(0, d - 1) * 1.1; if (b.side < 0) lo[i] = Math.max(lo[i], b.edge + half - e); else hi[i] = Math.min(hi[i], b.edge - half + e); } } return [lo, hi]; };
   // повороти: ax,az — середина в одиницях схеми
   T.corners = [
     { name: 'Верхній розворот', dir: 'П', at: [3, -67], a: 13, b: 13 },
@@ -73,6 +83,8 @@
     { name: 'Хайпін: вхід', dir: 'П', at: [-4.7, -22.7], a: 6, b: 4 },
     { name: 'Хайпін: ніс', dir: 'Л', at: [3, -28.5], a: 5.5, b: 5.5 },
     { name: 'Хайпін: вихід на фініш', dir: 'П', at: [-4.7, -34.3], a: 4, b: 7 }
-  ].map((c, i, A) => { const lo = [0, 0, 0, 0, .35, .35, .4, .45, .55, .6, .6, .6][i]; const m = near(c.at[0], c.at[1], Math.floor(lo * N), i < 4 ? Math.floor(N * .4) : N); return { ...c, id: i + 1, s: m * DS, s0: m * DS - c.a, s1: m * DS + c.b }; });
+  ].map((c, i) => { const lo = [0, 0, 0, 0, .35, .35, .4, .45, .55, .6, .6, .6][i]; const m = near(c.at[0], c.at[1], Math.floor(lo * N), i < 4 ? Math.floor(N * .4) : N); return { ...c, id: i + 1, s: m * DS, s0: m * DS - c.a, s1: m * DS + c.b }; });
+  T.corners.push({ name: 'Шикана на мосту', dir: 'П', chic: true, s: 130, s0: 106, s1: 151 }, { name: 'Шикана під мостом', dir: 'П', chic: true, s: 252, s0: 245.5, s1: 260 });
+  T.corners.sort((a, b) => a.s - b.s).forEach((c, i) => { c.id = i + 1; });
   G.Track = T; if (typeof module !== 'undefined') module.exports = T;
 })(typeof window !== 'undefined' ? window : globalThis);

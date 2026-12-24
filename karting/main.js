@@ -9,9 +9,11 @@
     'Не женіться за швидкістю. Поворот лише готує до «язика»: важливо вийти з нього так, щоб лишилося місце для лівого розвороту.',
     'Найповільніше місце кола. Проходьте впритул до внутрішніх шин ліворуч, повертайте одним плавним рухом і рано готуйтеся до виходу на міст.',
     'Найважливіший вихід на трасі: далі підйом і найдовша пряма. Краще трохи повільніше зайти, але раніше й рівно стати на газ.',
+    'Три блоки шин: ліворуч, праворуч, ліворуч. Не обʼїжджайте кожен окремо, а ведіть одну плавну хвилю. Дивіться на наступний блок, а не на той, що поруч.',
     'Перед ним спуск, тому карт гальмує гірше. Гальмуйте раніше, на прямих колесах, і тримайтеся внутрішнього краю до кінця дуги.',
     'Широкий швидкий правий. Кермо тримайте рівно, без підрулювань: кожен зайвий рух тут гальмує карт.',
-    'Відразу після правого. Перекладіть карт плавно, зачепіть внутрішній край ліворуч і виходьте широко: попереду пряма під мостом.',
+    'Відразу після правого. Перекладіть карт плавно, зачепіть внутрішній край ліворуч і одразу готуйтеся до шикани: перший блок шин стоїть ліворуч.',
+    'Різка звʼязка: спершу шини ліворуч, одразу за ними праворуч. Скиньте швидкість ще до першого блоку, пройдіть його впритул справа й перекладайте кермо раніше, ніж здається.',
     'Розворот наприкінці тунелю. Заходьте з правого краю, гальмуйте до повороту керма, апекс беріть біля середини дуги або трохи пізніше.',
     'Дзеркальний до попереднього: заходьте з лівого краю. Вихід важливіший за вхід, бо далі довга пряма до хайпіна.',
     'Перша частина зв’язки «право — ліво — право». Зріжте праворуч ближче до шин і не розганяйтесь: одразу потрібне ліве кермо.',
@@ -80,6 +82,7 @@
     const t0 = at('t', z.s0), t1 = at('t', z.s1); if (t0 < 0 || t1 < 0) return null; const loss = t1 - t0 - z.dt, vo = at('v', z.s1), vi = at('v', z.s0);
     let msg; const miss = z.an - ap;
     if (hit > .8) msg = 'Торкнулися шин. ' + (vi > z.vin + .6 ? `Зайшли на ${kmh(vi)} км/год, а треба близько ${kmh(z.vin)}.` : 'Дивіться на вихід, а не на бар’єр, і повертайте плавніше.');
+    else if (z.chic && sl <= .34) msg = loss < .15 ? 'Чисто пройшли шикану.' : vi > z.vin + 1 && vo < z.vout - .7 ? `Зайшли зашвидко (${kmh(vi)} замість ${kmh(z.vin)} км/год) і втратили на виході.` : vm < z.vmin - .8 ? `Занадто скинули: ${kmh(vm)} км/год, а шикана їдеться на ${kmh(z.vmin)}.` : 'Ведіть карт плавніше: чим пряміша хвиля між шинами, тим вища швидкість.';
     else if (sl > .34) msg = `Карт зірвало в занос. ${b !== null && b > z.s0 ? 'Закінчуйте гальмувати до повороту керма.' : 'Крутіть кермо м’якше й додавайте газ пізніше.'}`;
     else if (loss < .1) msg = 'Чисто, майже ідеально.';
     else if (z.brake !== null && b !== null && b < z.brake - 3.5 && loss > .08) msg = `Загальмували зарано, на ${f1(z.brake - b)} м раніше за ідеал.`;
@@ -99,7 +102,8 @@
     const z = zones.find(q => { const d = (q.s1 - s + T.LEN) % T.LEN; return d < 60; }) || zones.reduce((m, q) => ((q.s1 - s + T.LEN) % T.LEN) < ((m.s1 - s + T.LEN) % T.LEN) ? q : m), d = (z.s0 - s + T.LEN) % T.LEN, inside = d > T.LEN / 2; const arrow = z.dir === 'П' ? 'праворуч' : 'ліворуч';
     if (a[i] === 2 && v > id.v[i] - 1) { cls = 'brake'; cmd = 'Гальмо'; }
     else { let k = 0; while (k < look && a[T.mod(i + k)] !== 2) k++; if (k < look && a[i] !== 2) { cls = 'brake'; cmd = `Гальмо через ${Math.max(1, Math.round(k * T.DS))} м`; } else if (v > id.v[i] + 1.4) { cls = 'brake'; cmd = 'Скиньте швидкість'; } else if (inside && a[i] !== 0) { cls = 'turn'; cmd = 'Тримайте ' + (z.dir === 'П' ? 'правіше' : 'лівіше'); } }
-    txt = inside ? `${z.id}. ${z.name}` : `${z.id}. ${z.name}, ${arrow} через ${Math.round(d)} м`;
+    const bl = z.chic && T.blocks.find(b => b.s > s - 1 && b.s - s < 13); if (bl && cls !== 'brake') { cls = 'turn'; cmd = bl.side < 0 ? 'Обʼїзд праворуч' : 'Обʼїзд ліворуч'; }
+    txt = z.chic ? `${z.id}. ${z.name}` + (inside ? '' : ` через ${Math.round(d)} м`) : inside ? `${z.id}. ${z.name}` : `${z.id}. ${z.name}, ${arrow} через ${Math.round(d)} м`;
     el.className = 'cue ' + cls; $('cueCmd').textContent = cmd; $('cueTxt').textContent = txt;
   }
   /* ── кадр симуляції ── */
@@ -134,8 +138,9 @@
   /* ── мінікарта ── */
   const bb = { x0: 1e9, x1: -1e9, z0: 1e9, z1: -1e9 }; for (let i = 0; i < N; i++) { bb.x0 = Math.min(bb.x0, T.x[i] - 5); bb.x1 = Math.max(bb.x1, T.x[i] + 5); bb.z0 = Math.min(bb.z0, T.z[i] - 5); bb.z1 = Math.max(bb.z1, T.z[i] + 5); }
   const mapper = (w, h, pad) => { const k = Math.min((w - 2 * pad) / (bb.x1 - bb.x0), (h - 2 * pad) / (bb.z1 - bb.z0)), ox = (w - k * (bb.x1 - bb.x0)) / 2, oy = (h - k * (bb.z1 - bb.z0)) / 2; const m = (x, z) => [ox + (x - bb.x0) * k, oy + (z - bb.z0) * k]; m.k = k; return m; };
+  const cones = (g, m) => { g.fillStyle = '#ff6a45'; for (const b of T.stacks) { g.beginPath(); g.arc(...m(b.x, b.z), Math.max(1.6, .34 * m.k), 0, 7); g.fill(); } };
   function road(g, m, order) { g.lineCap = 'butt'; for (const pass of order || [0, 1]) for (const e of [1, 0]) { g.strokeStyle = e ? '#59606f' : pass ? '#4b4235' : '#30343f'; for (let i = 0; i < N; i++) { const hi = T.y[i] > .6 ? 1 : 0; if (hi !== pass) continue; const j = T.mod(i + 1), of = (T.wr[i] - T.wl[i]) / 2, sx = -Math.sin(T.psi[i]) * of, sz = Math.cos(T.psi[i]) * of; const dx = (T.x[j] - T.x[i]) * .4, dz = (T.z[j] - T.z[i]) * .4; g.lineWidth = (T.wl[i] + T.wr[i] + (e ? .7 : 0)) * m.k; g.beginPath(); g.moveTo(...m(T.x[i] + sx - dx, T.z[i] + sz - dz)); g.lineTo(...m(T.x[j] + sx + dx, T.z[j] + sz + dz)); g.stroke(); } } }
-  const mini = $('mini'), mg = mini.getContext('2d'), mm = mapper(180, 600, 8), mb = document.createElement('canvas'); mb.width = 180; mb.height = 600; road(mb.getContext('2d'), mm);
+  const mini = $('mini'), mg = mini.getContext('2d'), mm = mapper(180, 600, 8), mb = document.createElement('canvas'); mb.width = 180; mb.height = 600; road(mb.getContext('2d'), mm); cones(mb.getContext('2d'), mm);
   function drawMini(p, g) { mg.clearRect(0, 0, 180, 600); mg.drawImage(mb, 0, 0); const dot = (q, c, r) => { const [x, y] = mm(q.x, q.z); mg.fillStyle = c; mg.strokeStyle = '#14161c'; mg.lineWidth = 3; mg.beginPath(); mg.arc(x, y, r, 0, 7); mg.fill(); mg.stroke(); }; if (g) dot(g, '#37a8ff', 7); dot(p, '#fff', 9); }
   /* ── звук ── */
   let ac, osc, gain, lp; function sound() { try { if (!ac) { ac = new (window.AudioContext || webkitAudioContext)(); osc = ac.createOscillator(); osc.type = 'sawtooth'; const o2 = ac.createOscillator(); o2.type = 'square'; lp = ac.createBiquadFilter(); lp.type = 'lowpass'; lp.frequency.value = 500; gain = ac.createGain(); gain.gain.value = 0; osc.connect(lp); o2.connect(lp); lp.connect(gain); gain.connect(ac.destination); osc.start(); o2.start(); osc.o2 = o2; } ac.resume(); } catch (e) { } }
@@ -174,7 +179,7 @@
   function fit(c) { const r = c.getBoundingClientRect(), d = devicePixelRatio || 1; c.width = r.width * d; c.height = r.height * d; const g = c.getContext('2d'); g.scale(d, d); return [g, r.width, r.height]; }
   function openMap(i) { setup(); hush(); mode = 'map'; $('menu').hidden = $('hud').hidden = true; $('map').hidden = false; if (i !== undefined) sel = i; drawMap(); }
   function drawMap() {
-    const z = zones[sel], [g, w, h] = fit(big); bm = mapper(w, h, 18); road(g, bm);
+    const z = zones[sel], [g, w, h] = fit(big); bm = mapper(w, h, 18); road(g, bm); cones(g, bm);
     const path = (i0, i1, X, Zz) => { g.beginPath(); for (let q = i0; q <= i1; q++) { const i = T.mod(q); g[q === i0 ? 'moveTo' : 'lineTo'](...bm(X(i), Zz(i))); } g.stroke(); };
     for (const hi of [0, 1]) for (let i = 0; i < N; i++) { if ((T.y[i] > .6 ? 1 : 0) !== hi) continue; g.strokeStyle = COL[id.act[i]]; g.lineWidth = 3.2; path(i, i + 1, q => id.X[q], q => id.Z[q]); }
     if (lastTr) { g.strokeStyle = '#fff'; g.lineWidth = 1.6; path(0, N - 1, i => T.x[i] - Math.sin(T.psi[i]) * lastTr.n[i], i => T.z[i] + Math.cos(T.psi[i]) * lastTr.n[i]); }
